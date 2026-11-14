@@ -9,7 +9,7 @@ import java.util.concurrent.TimeUnit
 
 object ApiClient {
 
-    private const val BASE_URL = "https://shams-almaarif.com/"
+    private const val BASE_URL = "https://shamsalmaarif.ir/"
 
     private val loggingInterceptor = HttpLoggingInterceptor { message ->
         Log.d("HTTP", message)

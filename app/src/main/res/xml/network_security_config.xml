@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <network-security-config>
     <domain-config cleartextTrafficPermitted="false">
-        <domain includeSubdomains="true">shams-almaarif.com</domain>
+        <domain includeSubdomains="true">shamsalmaarif.ir</domain>
     </domain-config>
 </network-security-config>
-
