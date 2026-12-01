@@ -16,7 +16,9 @@ The app currently includes:
 - Audio download tracking and downloaded-audio management.
 - Lesson completion and course progress screens.
 - Dark theme and adjustable text size.
-- Shared Material 3 visual system with a calm emerald/warm-neutral palette, Persian-friendly typography and numerals, reusable spacing and shape tokens, and system-aware light/dark defaults.
+- Shared Material 3 visual system with a calm mint/teal Islamic-learning palette, Persian-friendly typography and numerals, reusable spacing and shape tokens, subtle geometric accents, and system-aware light/dark defaults.
+- A welcoming course dashboard with accurate lesson counts and locally saved progress, ordered lesson lists with completion/download badges, and a lesson reader whose bottom audio controls do not cover content.
+- A progress dashboard that distinguishes active and completed courses, plus refined search, grouped appearance/download settings, and explicit full/mini audio-player states.
 - Local Room storage and offline/cache fallbacks for lesson data.
 
 ## Main code map
@@ -56,9 +58,9 @@ All application source is under `app/src/main/java/ir/wpstorm/shams/`.
 
 ## Tests and current verification
 
-There are local unit-test and instrumented-test source sets. The unit tests include template smoke tests and a focused Persian-digit formatting test; the debug Kotlin compile and unit-test suite passed on 2026-12-01 with `.\gradlew.bat :app:compileDebugKotlin :app:testDebugUnitTest`.
+There are local unit-test and instrumented-test source sets. The unit tests include template smoke tests and a focused Persian-digit formatting test. The debug Kotlin compile and unit-test suite passed on 2026-12-01 after the Phase 2 and Phase 3 UI updates with `.\gradlew.bat :app:compileDebugKotlin :app:testDebugUnitTest`.
 
-The release app bundle was built successfully with `.\gradlew.bat :app:bundleRelease` on 2026-12-01. The debug compile and unit-test suite were also verified on 2026-12-01.
+The release app bundle was previously built successfully with `.\gradlew.bat :app:bundleRelease` on 2026-12-01, before these UI updates; it has not been rebuilt for this snapshot. Emulator-based visual and accessibility checks remain outstanding.
 
 ## Maintenance notes
 

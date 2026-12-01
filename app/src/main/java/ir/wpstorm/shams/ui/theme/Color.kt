@@ -11,15 +11,15 @@ val PurpleGrey40 = Color(0xFF625b71)
 val Pink40 = Color(0xFF7D5260)
 
 // Brand colors for the learning experience.
-val Emerald50 = Color(0xFFECFDF5)
-val Emerald100 = Color(0xFFD1FAE5)
-val Emerald700 = Color(0xFF047857)
-val Emerald400 = Color(0xFF34D399)
-val Emerald900 = Color(0xFF064E3B)
+val Teal50 = Color(0xFFE7F5F1)
+val Teal100 = Color(0xFFD1EEE7)
+val Teal700 = Color(0xFF148F86)
+val Teal400 = Color(0xFF65D2C5)
+val Teal900 = Color(0xFF0B554F)
 
 // Warm-neutral surfaces and text colors used by both color schemes.
-val Gray50 = Color(0xFFF7F8F4)
-val Gray200 = Color(0xFFE4E8E2)
+val Gray50 = Color(0xFFF3F7F4)
+val Gray200 = Color(0xFFDDE7E1)
 val Gray400 = Color(0xFFA3ADA5)
 val Gray500 = Color(0xFF77827A)
 val Gray600 = Color(0xFF58645C)

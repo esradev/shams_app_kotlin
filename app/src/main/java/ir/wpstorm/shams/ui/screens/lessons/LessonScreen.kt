@@ -18,6 +18,8 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -79,6 +81,7 @@ fun LessonScreen(
     var isDownloading by remember { mutableStateOf(false) }
     var downloadProgress by remember { mutableStateOf(0f) }
     var isDownloaded by remember { mutableStateOf(false) }
+    var downloadError by remember { mutableStateOf(false) }
 
     // Search navigation state
     var totalMatches by remember { mutableStateOf(0) }
@@ -202,6 +205,7 @@ fun LessonScreen(
                                     uiState.lesson?.let { lesson ->
                                         lesson.audioUrl?.let { url ->
                                             isDownloading = true
+                                            downloadError = false
                                             downloadProgress = 0f
                                             val fileName = "lesson_${lessonId}.mp3"
                                             val path = DownloadHelper.downloadFile(
@@ -233,6 +237,7 @@ fun LessonScreen(
                                                 globalAudioPlayer.prepare(path) // Prepare with local file
                                                 Toast.makeText(context, "دانلود کامل شد!", Toast.LENGTH_SHORT).show()
                                             } else {
+                                                downloadError = true
                                                 Toast.makeText(context, "خطا در دانلود", Toast.LENGTH_SHORT).show()
                                             }
                                         }
@@ -269,8 +274,29 @@ fun LessonScreen(
                             },
                             isDownloading = isDownloading,
                             downloadProgress = downloadProgress,
-                            isDownloaded = isDownloaded
+                            isDownloaded = isDownloaded,
+                            downloadError = downloadError
                         )
+                    } else if (uiState.lesson != null) {
+                        Card(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 16.dp, vertical = 8.dp),
+                            colors = CardDefaults.cardColors(
+                                containerColor = MaterialTheme.colorScheme.surfaceVariant
+                            ),
+                            shape = MaterialTheme.shapes.medium
+                        ) {
+                            Text(
+                                text = "فایل صوتی برای این درس در دسترس نیست",
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                textAlign = TextAlign.Center,
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(16.dp)
+                            )
+                        }
                     }
                 }
             }
@@ -281,14 +307,18 @@ fun LessonScreen(
                         type = "network",
                         message = uiState.error,
                         onRetry = { viewModel.loadLesson(lessonId) },
-                        modifier = Modifier.fillMaxSize()
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .padding(paddingValues)
                     )
                 }
 
                 uiState.isLoading -> {
                     GlobalLoading(
                         message = "در حال بارگذاری درس...",
-                        modifier = Modifier.fillMaxSize()
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .padding(paddingValues)
                     )
                 }
 
@@ -298,6 +328,7 @@ fun LessonScreen(
                     Column(
                         modifier = Modifier
                             .fillMaxSize()
+                            .padding(paddingValues)
                             .verticalScroll(scrollState)
                     ) {
                         // Lesson header
@@ -325,6 +356,28 @@ fun LessonScreen(
                                 textAlign = TextAlign.Right,
                                 modifier = Modifier.fillMaxWidth()
                             )
+
+                            Spacer(modifier = Modifier.height(12.dp))
+
+                            Card(
+                                modifier = Modifier.fillMaxWidth(),
+                                colors = CardDefaults.cardColors(
+                                    containerColor = MaterialTheme.colorScheme.surfaceVariant
+                                ),
+                                shape = MaterialTheme.shapes.medium
+                            ) {
+                                Text(
+                                    text = uiState.lesson?.dateOfLesson
+                                        ?.takeIf { it.isNotBlank() }
+                                        ?: "تاریخ برگزاری ثبت نشده است",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    textAlign = TextAlign.Right,
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .padding(horizontal = 14.dp, vertical = 10.dp)
+                                )
+                            }
 
                             Spacer(modifier = Modifier.height(16.dp))
 

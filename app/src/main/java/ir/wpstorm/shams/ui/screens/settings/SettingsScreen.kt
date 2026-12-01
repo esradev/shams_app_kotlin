@@ -51,6 +51,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import ir.wpstorm.shams.data.db.DownloadedAudioEntity
 import ir.wpstorm.shams.ui.theme.AppSpacing
+import ir.wpstorm.shams.ui.theme.ThemeState
 import ir.wpstorm.shams.ui.theme.TextSizeScale
 import ir.wpstorm.shams.ui.theme.TextSizeState
 import ir.wpstorm.shams.util.toPersianDigits
@@ -66,6 +67,7 @@ fun SettingsScreen(
     modifier: Modifier = Modifier,
     viewModel: SettingsViewModel,
     textSizeState: TextSizeState? = null,
+    themeState: ThemeState,
     onNavigateToLesson: (Int) -> Unit = {}
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -85,6 +87,7 @@ fun SettingsScreen(
             // Text Size Settings Section
             textSizeState?.let { textSize ->
                 item {
+                    SettingsSectionTitle("خوانایی")
                     Card(
                         modifier = Modifier.fillMaxWidth(),
                         colors = CardDefaults.cardColors(
@@ -195,38 +198,37 @@ fun SettingsScreen(
                 }
             }
 
-            // Settings Section
-            // item {
-            //     Card(
-            //         modifier = Modifier.fillMaxWidth(),
-            //         colors = CardDefaults.cardColors(
-            //             containerColor = MaterialTheme.colorScheme.surface
-            //         )
-            //     ) {
-            //         Column(
-            //             modifier = Modifier.padding(16.dp)
-            //         ) {
-            //             SettingSwitch(
-            //                 title = "حالت آفلاین",
-            //                 description = "فقط از دروس دانلود شده استفاده کن",
-            //                 checked = uiState.offlineMode,
-            //                 onCheckedChange = viewModel::setOfflineMode
-            //             )
-
-            //             HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp))
-
-            //             SettingSwitch(
-            //                 title = "دانلود خودکار صوت",
-            //                 description = "دانلود خودکار صوت درس‌ها",
-            //                 checked = uiState.autoDownload,
-            //                 onCheckedChange = viewModel::setAutoDownload
-            //             )
-            //         }
-            //     }
-            // }
+            item {
+                SettingsSectionTitle("نمایش")
+                Card(
+                    modifier = Modifier.fillMaxWidth(),
+                    colors = CardDefaults.cardColors(
+                        containerColor = MaterialTheme.colorScheme.surface
+                    ),
+                    shape = MaterialTheme.shapes.large
+                ) {
+                    Column(modifier = Modifier.padding(AppSpacing.large)) {
+                        SettingSwitch(
+                            title = "حالت تاریک",
+                            description = if (themeState.isDarkTheme) {
+                                "پوسته تیره فعال است"
+                            } else {
+                                "پوسته روشن فعال است"
+                            },
+                            checked = themeState.isDarkTheme,
+                            onCheckedChange = { enabled ->
+                                if (enabled != themeState.isDarkTheme) {
+                                    themeState.toggleTheme()
+                                }
+                            }
+                        )
+                    }
+                }
+            }
 
             // Downloaded Audio Files Section
             item {
+                SettingsSectionTitle("مدیریت فایل‌ها")
                 Card(
                     modifier = Modifier.fillMaxWidth(),
                     colors = CardDefaults.cardColors(
@@ -357,6 +359,7 @@ fun SettingsScreen(
 
             // About Section
             item {
+                SettingsSectionTitle("درباره")
                 Card(
                     modifier = Modifier.fillMaxWidth(),
                     colors = CardDefaults.cardColors(
@@ -418,7 +421,10 @@ fun SettingsScreen(
                     onClick = {
                         viewModel.clearAllDownloads()
                         showDeleteAllDialog = false
-                    }
+                    },
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = MaterialTheme.colorScheme.error
+                    )
                 ) {
                     Text("حذف همه")
                 }
@@ -456,7 +462,10 @@ fun SettingsScreen(
                     onClick = {
                         viewModel.deleteAudio(audio)
                         audioToDelete = null
-                    }
+                    },
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = MaterialTheme.colorScheme.error
+                    )
                 ) {
                     Text("حذف فایل")
                 }
@@ -468,6 +477,19 @@ fun SettingsScreen(
             }
         )
     }
+}
+
+@Composable
+private fun SettingsSectionTitle(title: String) {
+    Text(
+        text = title,
+        style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
+        color = MaterialTheme.colorScheme.primary,
+        modifier = Modifier.padding(
+            top = AppSpacing.small,
+            bottom = AppSpacing.xSmall
+        )
+    )
 }
 
 @Composable

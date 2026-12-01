@@ -20,9 +20,11 @@ import androidx.compose.material.icons.filled.FastForward
 import androidx.compose.material.icons.filled.FastRewind
 import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Speed
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -61,12 +63,15 @@ fun AudioPlayerCompose(
     isDownloading: Boolean = false,
     downloadProgress: Float = 0f,
     isDownloaded: Boolean = false,
+    downloadError: Boolean = false,
     modifier: Modifier = Modifier
 ) {
     val isPlaying by audioPlayer.isPlaying.collectAsState()
     val currentPosition by audioPlayer.currentPosition.collectAsState()
     val duration by audioPlayer.duration.collectAsState()
     val isLoaded by audioPlayer.isLoaded.collectAsState()
+    val isBuffering by audioPlayer.isBuffering.collectAsState()
+    val hasError by audioPlayer.hasError.collectAsState()
     val playbackSpeed by audioPlayer.playbackSpeed.collectAsState()
 
     var showDeleteDialog by remember { mutableStateOf(false) }
@@ -92,6 +97,7 @@ fun AudioPlayerCompose(
         Surface(
             modifier = modifier.fillMaxWidth(),
             color = MaterialTheme.colorScheme.surface,
+            shape = MaterialTheme.shapes.large,
             shadowElevation = 8.dp
         ) {
             Column(
@@ -99,6 +105,18 @@ fun AudioPlayerCompose(
                     .fillMaxWidth()
                     .padding(16.dp)
             ) {
+                Text(
+                    text = postTitle,
+                    style = MaterialTheme.typography.titleSmall.copy(
+                        fontWeight = FontWeight.SemiBold
+                    ),
+                    color = MaterialTheme.colorScheme.onSurface,
+                    maxLines = 1,
+                    textAlign = TextAlign.Right
+                )
+
+                Spacer(modifier = Modifier.height(8.dp))
+
                 // Progress bar section
                 Column {
                     Row(
@@ -124,7 +142,7 @@ fun AudioPlayerCompose(
                                 }
                             },
                             valueRange = 0f..(if (duration > 0) duration.toFloat() else 1f),
-                            enabled = duration > 0,
+                            enabled = duration > 0 && isLoaded && !hasError,
                             modifier = Modifier.weight(1f),
                             colors = SliderDefaults.colors(
                                 thumbColor = MaterialTheme.colorScheme.primary,
@@ -145,6 +163,38 @@ fun AudioPlayerCompose(
                     }
                 }
 
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(top = 2.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    Text(
+                        text = when {
+                            hasError -> "خطا در پخش؛ برای تلاش دوباره لمس کنید"
+                            isBuffering -> "در حال آماده‌سازی پخش…"
+                            isPlaying -> "در حال پخش"
+                            isLoaded -> "آماده پخش"
+                            else -> "در انتظار آماده‌سازی"
+                        },
+                        style = MaterialTheme.typography.labelSmall,
+                        color = if (hasError) MaterialTheme.colorScheme.error
+                        else MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    Text(
+                        text = when {
+                            isDownloading -> "دانلود ${(downloadProgress * 100).toInt()}٪"
+                                .toPersianDigits()
+                            downloadError -> "دانلود ناموفق"
+                            isDownloaded -> "فایل آفلاین آماده است"
+                            else -> "پخش آنلاین"
+                        },
+                        style = MaterialTheme.typography.labelSmall,
+                        color = if (downloadError) MaterialTheme.colorScheme.error
+                        else MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+
                 Spacer(modifier = Modifier.height(16.dp))
 
                 // Main controls section
@@ -160,7 +210,7 @@ fun AudioPlayerCompose(
                                 color = MaterialTheme.colorScheme.primaryContainer,
                                 shape = MaterialTheme.shapes.extraSmall
                             )
-                            .clickable { togglePlaybackSpeed() }
+                            .clickable(enabled = isLoaded && !hasError) { togglePlaybackSpeed() }
                             .padding(horizontal = 6.dp, vertical = 6.dp),
                         contentAlignment = Alignment.Center
                     ) {
@@ -187,7 +237,7 @@ fun AudioPlayerCompose(
                     // Backward button
                     Box(
                         modifier = Modifier
-                            .clickable { audioPlayer.rewind() }
+                            .clickable(enabled = isLoaded && !hasError) { audioPlayer.rewind() }
                             .background(
                                 color = Color.Transparent,
                                 shape = MaterialTheme.shapes.small
@@ -195,7 +245,7 @@ fun AudioPlayerCompose(
                             .padding(8.dp)
                     ) {
                         Icon(
-                            imageVector = Icons.Default.FastForward,
+                            imageVector = Icons.Default.FastRewind,
                             contentDescription = "30 ثانیه عقب",
                             modifier = Modifier.size(24.dp),
                             tint = MaterialTheme.colorScheme.onSurfaceVariant
@@ -208,10 +258,16 @@ fun AudioPlayerCompose(
                             .size(48.dp)
                             .clip(CircleShape)
                             .background(
-                                color = if (isLoaded) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceVariant
+                                color = when {
+                                    isLoaded -> MaterialTheme.colorScheme.primary
+                                    hasError -> MaterialTheme.colorScheme.errorContainer
+                                    else -> MaterialTheme.colorScheme.surfaceVariant
+                                }
                             )
-                            .clickable(enabled = isLoaded) {
-                                if (isPlaying) {
+                            .clickable(enabled = isLoaded || hasError) {
+                                if (hasError) {
+                                    audioPlayer.retry()
+                                } else if (isPlaying) {
                                     audioPlayer.pause()
                                 } else {
                                     audioPlayer.play()
@@ -221,26 +277,40 @@ fun AudioPlayerCompose(
                             },
                         contentAlignment = Alignment.Center
                     ) {
-                        if (!isLoaded) {
-                            CircularProgressIndicator(
+                        when {
+                            isBuffering -> CircularProgressIndicator(
                                 modifier = Modifier.size(20.dp),
-                                color = Color.White,
+                                color = MaterialTheme.colorScheme.primary,
                                 strokeWidth = 2.dp
                             )
-                        } else {
+                            hasError -> Icon(
+                                imageVector = Icons.Default.Refresh,
+                                contentDescription = "تلاش دوباره برای پخش",
+                                modifier = Modifier.size(24.dp),
+                                tint = MaterialTheme.colorScheme.onErrorContainer
+                            )
+                            !isLoaded -> {
+                            CircularProgressIndicator(
+                                modifier = Modifier.size(20.dp),
+                                color = MaterialTheme.colorScheme.primary,
+                                strokeWidth = 2.dp
+                            )
+                            }
+                            else -> {
                             Icon(
                                 imageVector = if (isPlaying) Icons.Default.Pause else Icons.Default.PlayArrow,
                                 contentDescription = if (isPlaying) "مکث" else "پخش",
                                 modifier = Modifier.size(24.dp),
-                                tint = Color.White
+                                tint = MaterialTheme.colorScheme.onPrimary
                             )
+                            }
                         }
                     }
 
                     // Forward button
                     Box(
                         modifier = Modifier
-                            .clickable { audioPlayer.forward() }
+                            .clickable(enabled = isLoaded && !hasError) { audioPlayer.forward() }
                             .background(
                                 color = Color.Transparent,
                                 shape = MaterialTheme.shapes.small
@@ -248,7 +318,7 @@ fun AudioPlayerCompose(
                             .padding(8.dp)
                     ) {
                         Icon(
-                            imageVector = Icons.Default.FastRewind,
+                            imageVector = Icons.Default.FastForward,
                             contentDescription = "30 ثانیه جلو",
                             modifier = Modifier.size(24.dp),
                             tint = MaterialTheme.colorScheme.onSurfaceVariant
@@ -260,7 +330,8 @@ fun AudioPlayerCompose(
                         modifier = Modifier
                             .background(
                                 color = when {
-                                    isDownloaded -> MaterialTheme.colorScheme.surfaceVariant
+                                    isDownloaded -> MaterialTheme.colorScheme.errorContainer
+                                    downloadError -> MaterialTheme.colorScheme.errorContainer
                                     isDownloading -> MaterialTheme.colorScheme.primaryContainer
                                     else -> MaterialTheme.colorScheme.surfaceVariant
                                 },
@@ -297,6 +368,14 @@ fun AudioPlayerCompose(
                                     contentDescription = "حذف فایل دانلود شده",
                                     modifier = Modifier.size(16.dp),
                                     tint = MaterialTheme.colorScheme.error
+                                )
+                            }
+                            downloadError -> {
+                                Icon(
+                                    imageVector = Icons.Default.CloudDownload,
+                                    contentDescription = "تلاش دوباره برای دانلود",
+                                    modifier = Modifier.size(18.dp),
+                                    tint = MaterialTheme.colorScheme.onErrorContainer
                                 )
                             }
                             else -> {
@@ -339,7 +418,10 @@ fun AudioPlayerCompose(
                     onClick = {
                         onDelete()
                         showDeleteDialog = false
-                    }
+                    },
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = MaterialTheme.colorScheme.error
+                    )
                 ) {
                     Text("حذف فایل")
                 }

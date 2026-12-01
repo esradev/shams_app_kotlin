@@ -74,7 +74,8 @@ class MainActivity : ComponentActivity() {
                             navController = navController,
                             paddingValues = paddingValues,
                             globalAudioPlayerViewModel = globalAudioPlayerViewModel,
-                            textSizeState = textSizeState
+                            textSizeState = textSizeState,
+                            themeState = themeState
                         )
                     }
                 }

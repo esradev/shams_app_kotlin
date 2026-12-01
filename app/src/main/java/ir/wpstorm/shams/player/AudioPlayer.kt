@@ -3,6 +3,7 @@ package ir.wpstorm.shams.player
 import android.content.Context
 import android.net.Uri
 import androidx.media3.common.MediaItem
+import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
 import androidx.media3.exoplayer.ExoPlayer
 import kotlinx.coroutines.CoroutineScope
@@ -35,6 +36,12 @@ class AudioPlayer(private val context: Context) {
     private val _isLoaded = MutableStateFlow(false)
     val isLoaded: StateFlow<Boolean> = _isLoaded.asStateFlow()
 
+    private val _isBuffering = MutableStateFlow(false)
+    val isBuffering: StateFlow<Boolean> = _isBuffering.asStateFlow()
+
+    private val _hasError = MutableStateFlow(false)
+    val hasError: StateFlow<Boolean> = _hasError.asStateFlow()
+
     private val _playbackSpeed = MutableStateFlow(1f)
     val playbackSpeed: StateFlow<Float> = _playbackSpeed.asStateFlow()
 
@@ -46,6 +53,7 @@ class AudioPlayer(private val context: Context) {
 
         release()
         currentUri = uri
+        _isBuffering.value = true
         exoPlayer = ExoPlayer.Builder(context).build().also { player ->
             player.setMediaItem(MediaItem.fromUri(Uri.parse(uri)))
             player.prepare()
@@ -53,15 +61,30 @@ class AudioPlayer(private val context: Context) {
             player.addListener(object : Player.Listener {
                 override fun onPlaybackStateChanged(playbackState: Int) {
                     when (playbackState) {
+                        Player.STATE_BUFFERING -> {
+                            _isBuffering.value = true
+                        }
                         Player.STATE_READY -> {
+                            _isBuffering.value = false
+                            _hasError.value = false
                             _isLoaded.value = true
                             _duration.value = player.duration
                             startPositionUpdates()
+                        }
+                        Player.STATE_IDLE -> {
+                            _isBuffering.value = false
                         }
                         Player.STATE_ENDED -> {
                             _isPlaying.value = false
                         }
                     }
+                }
+
+                override fun onPlayerError(error: PlaybackException) {
+                    _isBuffering.value = false
+                    _isLoaded.value = false
+                    _isPlaying.value = false
+                    _hasError.value = true
                 }
 
                 override fun onIsPlayingChanged(isPlaying: Boolean) {
@@ -90,6 +113,12 @@ class AudioPlayer(private val context: Context) {
 
     fun play() {
         exoPlayer?.play()
+    }
+
+    fun retry() {
+        val uri = currentUri ?: return
+        release()
+        prepare(uri)
     }
 
     fun pause() {
@@ -129,6 +158,8 @@ class AudioPlayer(private val context: Context) {
         exoPlayer = null
         currentUri = null
         _isLoaded.value = false
+        _isBuffering.value = false
+        _hasError.value = false
         _isPlaying.value = false
         _currentPosition.value = 0L
         _duration.value = 0L

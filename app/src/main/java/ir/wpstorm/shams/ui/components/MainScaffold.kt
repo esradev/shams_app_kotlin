@@ -103,7 +103,11 @@ fun MainScaffold(
                 MiniAudioPlayer(
                     uiState = audioPlayerUiState,
                     onPlayPauseClick = {
-                        globalAudioPlayerViewModel.togglePlayPause()
+                        if (audioPlayerUiState.hasError) {
+                            globalAudioPlayerViewModel.retryPlayback()
+                        } else {
+                            globalAudioPlayerViewModel.togglePlayPause()
+                        }
                     },
                     onCloseClick = {
                         globalAudioPlayerViewModel.stopAndClear()

@@ -18,6 +18,8 @@ data class GlobalAudioPlayerUiState(
     val currentPosition: Long = 0L,
     val duration: Long = 0L,
     val isLoaded: Boolean = false,
+    val isBuffering: Boolean = false,
+    val hasError: Boolean = false,
     val playbackSpeed: Float = 1f
 )
 
@@ -33,6 +35,8 @@ class GlobalAudioPlayerViewModel(
         audioPlayer.currentPosition,
         audioPlayer.duration,
         audioPlayer.isLoaded,
+        audioPlayer.isBuffering,
+        audioPlayer.hasError,
         audioPlayer.playbackSpeed,
         _currentAudio,
         _isMinimized
@@ -41,9 +45,11 @@ class GlobalAudioPlayerViewModel(
         val position = flows[1] as Long
         val duration = flows[2] as Long
         val loaded = flows[3] as Boolean
-        val speed = flows[4] as Float
-        val audio = flows[5] as DownloadedAudioEntity?
-        val minimized = flows[6] as Boolean
+        val buffering = flows[4] as Boolean
+        val hasError = flows[5] as Boolean
+        val speed = flows[6] as Float
+        val audio = flows[7] as DownloadedAudioEntity?
+        val minimized = flows[8] as Boolean
 
         GlobalAudioPlayerUiState(
             isPlaying = isPlaying,
@@ -52,6 +58,8 @@ class GlobalAudioPlayerViewModel(
             currentPosition = position,
             duration = duration,
             isLoaded = loaded,
+            isBuffering = buffering,
+            hasError = hasError,
             playbackSpeed = speed
         )
     }.stateIn(
@@ -86,6 +94,10 @@ class GlobalAudioPlayerViewModel(
         } else {
             audioPlayer.play()
         }
+    }
+
+    fun retryPlayback() {
+        audioPlayer.retry()
     }
 
     fun pause() {

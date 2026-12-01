@@ -19,6 +19,7 @@ import ir.wpstorm.shams.ui.screens.lessons.LessonsListScreen
 import ir.wpstorm.shams.ui.screens.progress.ProgressScreen
 import ir.wpstorm.shams.ui.screens.search.SearchScreen
 import ir.wpstorm.shams.ui.screens.settings.SettingsScreen
+import ir.wpstorm.shams.ui.theme.ThemeState
 import ir.wpstorm.shams.ui.theme.TextSizeState
 import ir.wpstorm.shams.viewmodel.GlobalAudioPlayerViewModel
 import ir.wpstorm.shams.viewmodel.SettingsViewModel
@@ -29,7 +30,8 @@ fun NavGraph(
     navController: NavHostController,
     paddingValues: PaddingValues,
     globalAudioPlayerViewModel: GlobalAudioPlayerViewModel,
-    textSizeState: TextSizeState
+    textSizeState: TextSizeState,
+    themeState: ThemeState
 ) {
     NavHost(
         navController = navController,
@@ -124,6 +126,7 @@ fun NavGraph(
                 },
                 viewModel = viewModel,
                 textSizeState = textSizeState,
+                themeState = themeState,
                 onNavigateToLesson = { lessonId ->
                     navController.navigate("lesson/$lessonId")
                 }

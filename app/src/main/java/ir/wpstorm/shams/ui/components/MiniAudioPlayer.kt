@@ -18,12 +18,16 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.CloudDownload
+import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Speed
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderDefaults
@@ -133,7 +137,7 @@ fun MiniAudioPlayer(
                             .clickable(
                                 interactionSource = remember { MutableInteractionSource() },
                                 indication = ripple(bounded = false, radius = 24.dp),
-                                enabled = uiState.isLoaded,
+                                enabled = uiState.isLoaded || uiState.hasError,
                                 onClick = { onPlayPauseClick() }
                             ),
                         shape = CircleShape,
@@ -144,12 +148,25 @@ fun MiniAudioPlayer(
                             contentAlignment = Alignment.Center,
                             modifier = Modifier.size(44.dp)
                         ) {
-                            Icon(
-                                imageVector = if (uiState.isPlaying) Icons.Default.Pause else Icons.Default.PlayArrow,
-                                contentDescription = if (uiState.isPlaying) "توقف" else "پخش",
-                                modifier = Modifier.size(22.dp),
-                                tint = Color.White
-                            )
+                            when {
+                                uiState.isBuffering -> CircularProgressIndicator(
+                                    modifier = Modifier.size(20.dp),
+                                    color = MaterialTheme.colorScheme.onPrimary,
+                                    strokeWidth = 2.dp
+                                )
+                                uiState.hasError -> Icon(
+                                    imageVector = Icons.Default.Refresh,
+                                    contentDescription = "تلاش دوباره برای پخش",
+                                    modifier = Modifier.size(22.dp),
+                                    tint = MaterialTheme.colorScheme.onErrorContainer
+                                )
+                                else -> Icon(
+                                    imageVector = if (uiState.isPlaying) Icons.Default.Pause else Icons.Default.PlayArrow,
+                                    contentDescription = if (uiState.isPlaying) "مکث" else "پخش",
+                                    modifier = Modifier.size(22.dp),
+                                    tint = Color.White
+                                )
+                            }
                         }
                     }
 
@@ -170,6 +187,24 @@ fun MiniAudioPlayer(
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
                             modifier = Modifier.fillMaxWidth()
+                        )
+
+                        Text(
+                            text = when {
+                                uiState.hasError -> "خطا در پخش؛ برای تلاش دوباره لمس کنید"
+                                uiState.isBuffering -> "در حال آماده‌سازی پخش…"
+                                uiState.isPlaying -> "در حال پخش"
+                                uiState.isLoaded -> "آماده پخش"
+                                else -> "در انتظار آماده‌سازی"
+                            },
+                            style = MaterialTheme.typography.labelSmall,
+                            color = if (uiState.hasError) {
+                                MaterialTheme.colorScheme.error
+                            } else {
+                                MaterialTheme.colorScheme.onSurfaceVariant
+                            },
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
                         )
 
                         // Time display and playback speed
@@ -207,9 +242,18 @@ fun MiniAudioPlayer(
                             val currentTime = formatTime(uiState.currentPosition)
                             val totalTime = formatTime(uiState.duration)
                             Text(
-                                text = "$currentTime / $totalTime",
+                                text = when {
+                                    isDownloading -> "در حال دانلود"
+                                    isDownloaded -> "آفلاین"
+                                    uiState.hasError -> "پخش ناموفق"
+                                    else -> "$currentTime / $totalTime"
+                                }.toPersianDigits(),
                                 style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                color = if (uiState.hasError) {
+                                    MaterialTheme.colorScheme.error
+                                } else {
+                                    MaterialTheme.colorScheme.onSurfaceVariant
+                                },
                                 textAlign = TextAlign.Left,
                                 modifier = Modifier.alpha(0.8f)
                             )
@@ -223,6 +267,31 @@ fun MiniAudioPlayer(
                         horizontalArrangement = Arrangement.spacedBy(4.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
+                        IconButton(
+                            onClick = { if (isDownloaded) onDelete() else onDownload() },
+                            enabled = !isDownloading,
+                            modifier = Modifier.size(32.dp)
+                        ) {
+                            when {
+                                isDownloading -> CircularProgressIndicator(
+                                    modifier = Modifier.size(17.dp),
+                                    strokeWidth = 2.dp,
+                                    color = MaterialTheme.colorScheme.primary
+                                )
+                                isDownloaded -> Icon(
+                                    imageVector = Icons.Default.Delete,
+                                    contentDescription = "حذف فایل دانلودشده",
+                                    modifier = Modifier.size(17.dp),
+                                    tint = MaterialTheme.colorScheme.error
+                                )
+                                else -> Icon(
+                                    imageVector = Icons.Default.CloudDownload,
+                                    contentDescription = "دانلود صوت",
+                                    modifier = Modifier.size(17.dp),
+                                    tint = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
+                        }
 
                         // Close button
                         IconButton(

@@ -25,6 +25,7 @@ import androidx.compose.material.icons.filled.FilterList
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
@@ -62,6 +63,7 @@ import ir.wpstorm.shams.viewmodel.LessonsListViewModel
 import ir.wpstorm.shams.viewmodel.LessonsListViewModelFactory
 import ir.wpstorm.shams.ui.theme.AppSpacing
 import ir.wpstorm.shams.util.toPersianDigits
+import java.io.File
 
 @Composable
 fun LessonsListScreen(
@@ -87,6 +89,14 @@ fun LessonsListScreen(
     // Progress Repository
     val progressRepository = application.progressRepository
     val completedLessons by progressRepository.getCompletedLessonsByCategory(categoryId).collectAsState(initial = emptyList())
+    val downloadedAudios by application.downloadedAudioRepository
+        .getAllDownloadedAudios()
+        .collectAsState(initial = emptyList())
+    val downloadedLessonIds = remember(downloadedAudios) {
+        downloadedAudios
+            .filter { File(it.filePath).exists() }
+            .mapTo(mutableSetOf()) { it.lessonId }
+    }
 
     // Expandable description state
     var isDescriptionExpanded by remember { mutableStateOf(false) }
@@ -164,59 +174,56 @@ fun LessonsListScreen(
                             Column(
                                 modifier = Modifier.padding(horizontal = AppSpacing.page, vertical = AppSpacing.large)
                             ) {
-                                // Category title and badge
-                                Row(
+                                Card(
                                     modifier = Modifier.fillMaxWidth(),
-                                    horizontalArrangement = Arrangement.SpaceBetween,
-                                    verticalAlignment = Alignment.Top
+                                    shape = MaterialTheme.shapes.large,
+                                    colors = CardDefaults.cardColors(
+                                        containerColor = MaterialTheme.colorScheme.surface
+                                    ),
+                                    elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
                                 ) {
-                                    Text(
-                                        text = currentCategory?.name ?: "نام درس",
-                                        style = MaterialTheme.typography.headlineSmall.copy(
-                                            fontWeight = FontWeight.Bold
-                                        ),
-                                        color = MaterialTheme.colorScheme.onBackground,
-                                        textAlign = TextAlign.Right,
-                                        modifier = Modifier.weight(1f)
-                                    )
-                                }
+                                    Column(
+                                        modifier = Modifier.padding(AppSpacing.large),
+                                        verticalArrangement = Arrangement.spacedBy(AppSpacing.small)
+                                    ) {
+                                        Text(
+                                            text = currentCategory?.name ?: "نام درس",
+                                            style = MaterialTheme.typography.headlineSmall.copy(
+                                                fontWeight = FontWeight.Bold
+                                            ),
+                                            color = MaterialTheme.colorScheme.onSurface,
+                                            textAlign = TextAlign.Right,
+                                            modifier = Modifier.fillMaxWidth()
+                                        )
 
-                                Spacer(modifier = Modifier.height(8.dp))
-
-                                // Teacher info and category badge
-                                Row(
-                                    modifier = Modifier.fillMaxWidth(),
-                                    horizontalArrangement = Arrangement.End,
-                                    verticalAlignment = Alignment.CenterVertically
-                                ) {
-                                    Text(
-                                        text = "آیت الله سید محمدرضا حسینی آملی (حفظه الله)",
-                                        style = MaterialTheme.typography.bodySmall,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                        textAlign = TextAlign.Right
-                                    )
-
-                                    Text(
-                                        text = " • ",
-                                        style = MaterialTheme.typography.bodySmall,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
-                                        modifier = Modifier.padding(horizontal = 4.dp)
-                                    )
-
-                                    // Category badge
-                                    Text(
-                                        text = "درس خارج",
-                                        style = MaterialTheme.typography.bodySmall.copy(
-                                            fontWeight = FontWeight.Medium
-                                        ),
-                                        color = MaterialTheme.colorScheme.onPrimaryContainer,
-                                        modifier = Modifier
-                                            .background(
-                                                color = MaterialTheme.colorScheme.primaryContainer,
-                                                shape = MaterialTheme.shapes.small
+                                        Row(
+                                            modifier = Modifier.fillMaxWidth(),
+                                            horizontalArrangement = Arrangement.SpaceBetween,
+                                            verticalAlignment = Alignment.CenterVertically
+                                        ) {
+                                            Text(
+                                                text = "آیت الله سید محمدرضا حسینی آملی (حفظه الله)",
+                                                style = MaterialTheme.typography.bodySmall,
+                                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                                textAlign = TextAlign.Right,
+                                                modifier = Modifier.weight(1f)
                                             )
-                                            .padding(horizontal = 8.dp, vertical = 2.dp)
-                                    )
+                                            Text(
+                                                text = "${currentCategory?.count ?: 0} جلسه".toPersianDigits(),
+                                                style = MaterialTheme.typography.labelMedium,
+                                                color = MaterialTheme.colorScheme.onPrimaryContainer,
+                                                modifier = Modifier
+                                                    .background(
+                                                        color = MaterialTheme.colorScheme.primaryContainer,
+                                                        shape = MaterialTheme.shapes.small
+                                                    )
+                                                    .padding(
+                                                        horizontal = AppSpacing.small,
+                                                        vertical = AppSpacing.xSmall
+                                                    )
+                                            )
+                                        }
+                                    }
                                 }
 
                                 Spacer(modifier = Modifier.height(24.dp))
@@ -334,7 +341,7 @@ fun LessonsListScreen(
                                     }
 
                                     Text(
-                                        text = "جلسات",
+                                        text = "جلسه‌های دوره",
                                         style = MaterialTheme.typography.titleMedium.copy(
                                             fontWeight = FontWeight.SemiBold
                                         ),
@@ -353,10 +360,12 @@ fun LessonsListScreen(
                                 val isCompleted = completedLessons.any { it.lessonId == lesson.id }
                                 LessonCard(
                                     lesson = lesson,
-                                    lessonNumber = index + 1,
+                                    lessonNumber = (lessonUiState.currentPage - 1) *
+                                        lessonUiState.postsPerPage + index + 1,
                                     onClick = { onLessonClick(lesson.id) },
                                     modifier = Modifier.padding(horizontal = 16.dp),
-                                    isCompleted = isCompleted
+                                    isCompleted = isCompleted,
+                                    isDownloaded = lesson.id in downloadedLessonIds
                                 )
                             }
                         } else {

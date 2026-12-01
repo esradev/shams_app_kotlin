@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -98,15 +99,46 @@ fun ProgressScreen(
                         contentPadding = PaddingValues(bottom = AppSpacing.xLarge)
                     ) {
                         item {
-                            Column(
-                                modifier = Modifier.padding(AppSpacing.page)
+                            val completedCourses = progressUiState.courseProgress.count {
+                                it.progress.totalLessons > 0 &&
+                                    it.progress.completedLessons >= it.progress.totalLessons
+                            }
+                            val activeCourses = progressUiState.courseProgress.size - completedCourses
+                            Card(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(
+                                        horizontal = AppSpacing.page,
+                                        vertical = AppSpacing.large
+                                    ),
+                                colors = CardDefaults.cardColors(
+                                    containerColor = MaterialTheme.colorScheme.primary
+                                ),
+                                shape = MaterialTheme.shapes.extraLarge
                             ) {
-                                Text(
-                                    text = "دوره‌هایی که در حال یادگیری آن‌ها هستید",
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    textAlign = TextAlign.Right
-                                )
+                                Column(
+                                    modifier = Modifier.padding(AppSpacing.xLarge),
+                                    verticalArrangement = Arrangement.spacedBy(AppSpacing.small)
+                                ) {
+                                    Text(
+                                        text = "مسیر یادگیری شما",
+                                        style = MaterialTheme.typography.headlineSmall.copy(
+                                            fontWeight = FontWeight.Bold
+                                        ),
+                                        color = MaterialTheme.colorScheme.onPrimary
+                                    )
+                                    Text(
+                                        text = "ادامه دهید؛ هر جلسه گامی در مسیر دانش است",
+                                        style = MaterialTheme.typography.bodyMedium,
+                                        color = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.9f)
+                                    )
+                                    Text(
+                                        text = "$activeCourses دوره در حال یادگیری • $completedCourses دوره تکمیل‌شده"
+                                            .toPersianDigits(),
+                                        style = MaterialTheme.typography.labelLarge,
+                                        color = MaterialTheme.colorScheme.onPrimary
+                                    )
+                                }
                             }
                         }
 
@@ -115,13 +147,16 @@ fun ProgressScreen(
                                 progressItem = progressItem,
                                 onClick = { onCategoryClick(progressItem.progress.categoryId) },
                                 onContinueLearning = {
-                                    // Use first uncompleted lesson if available, otherwise use last accessed lesson
-                                    val lessonId = progressItem.nextUncompletedLessonId
-                                        ?: progressItem.progress.lastLessonId
-                                    onContinueLearning(
-                                        progressItem.progress.categoryId,
-                                        lessonId
-                                    )
+                                    val isComplete = progressItem.progress.totalLessons > 0 &&
+                                        progressItem.progress.completedLessons >=
+                                        progressItem.progress.totalLessons
+                                    if (isComplete) {
+                                        onCategoryClick(progressItem.progress.categoryId)
+                                    } else {
+                                        val lessonId = progressItem.nextUncompletedLessonId
+                                            ?: progressItem.progress.lastLessonId
+                                        onContinueLearning(progressItem.progress.categoryId, lessonId)
+                                    }
                                 },
                                 modifier = Modifier.padding(horizontal = AppSpacing.page, vertical = AppSpacing.xSmall)
                             )
@@ -140,6 +175,14 @@ private fun ProgressCard(
     onContinueLearning: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val isComplete = progressItem.progress.totalLessons > 0 &&
+        progressItem.progress.completedLessons >= progressItem.progress.totalLessons
+    val progressValue = (progressItem.progressPercentage.coerceIn(0, 100)) / 100f
+    val completedLessons = progressItem.progress.completedLessons.coerceIn(
+        0,
+        progressItem.progress.totalLessons.coerceAtLeast(0)
+    )
+
     Card(
         modifier = modifier
             .fillMaxWidth()
@@ -155,17 +198,31 @@ private fun ProgressCard(
                 .fillMaxWidth()
                 .padding(16.dp)
         ) {
-            // Category name
-            Text(
-                text = progressItem.categoryName,
-                style = MaterialTheme.typography.titleMedium.copy(
-                    fontWeight = FontWeight.SemiBold
-                ),
-                color = MaterialTheme.colorScheme.onSurface,
-                textAlign = TextAlign.Right
-            )
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    text = progressItem.categoryName,
+                    style = MaterialTheme.typography.titleMedium.copy(
+                        fontWeight = FontWeight.SemiBold
+                    ),
+                    color = MaterialTheme.colorScheme.onSurface,
+                    textAlign = TextAlign.Right,
+                    modifier = Modifier.weight(1f)
+                )
+                if (isComplete) {
+                    Icon(
+                        imageVector = Icons.Default.CheckCircle,
+                        contentDescription = "دوره تکمیل شده",
+                        tint = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.size(22.dp)
+                    )
+                }
+            }
 
-            Spacer(modifier = Modifier.height(8.dp))
+            Spacer(modifier = Modifier.height(AppSpacing.xSmall))
 
             // Progress stats
             Row(
@@ -174,7 +231,7 @@ private fun ProgressCard(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    text = "${progressItem.progressPercentage}٪".toPersianDigits(),
+                    text = if (isComplete) "تکمیل‌شده" else "${progressItem.progressPercentage}٪".toPersianDigits(),
                     style = MaterialTheme.typography.bodyLarge.copy(
                         fontWeight = FontWeight.Bold
                     ),
@@ -182,7 +239,7 @@ private fun ProgressCard(
                 )
 
                 Text(
-                    text = "${progressItem.progress.completedLessons} از ${progressItem.progress.totalLessons} درس".toPersianDigits(),
+                    text = "$completedLessons از ${progressItem.progress.totalLessons} درس".toPersianDigits(),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     textAlign = TextAlign.Right
@@ -193,7 +250,7 @@ private fun ProgressCard(
 
             // Progress bar
             LinearProgressIndicator(
-                progress = progressItem.progressPercentage / 100f,
+                progress = { progressValue },
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(8.dp),
@@ -214,26 +271,30 @@ private fun ProgressCard(
                     modifier = Modifier
                         .clickable { onContinueLearning() }
                         .background(
-                            color = MaterialTheme.colorScheme.primaryContainer,
+                            color = if (isComplete) {
+                                MaterialTheme.colorScheme.secondaryContainer
+                            } else {
+                                MaterialTheme.colorScheme.primaryContainer
+                            },
                             shape = MaterialTheme.shapes.small
                         )
-                        .padding(horizontal = 12.dp, vertical = 6.dp),
+                        .padding(horizontal = 12.dp, vertical = 8.dp),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.Center
                 ) {
                     Icon(
-                        imageVector = Icons.Default.PlayArrow,
-                        contentDescription = "ادامه",
+                        imageVector = if (isComplete) Icons.Default.CheckCircle else Icons.Default.PlayArrow,
+                        contentDescription = if (isComplete) "مرور دوره" else "ادامه",
                         modifier = Modifier.size(18.dp),
-                        tint = MaterialTheme.colorScheme.primary
+                        tint = if (isComplete) MaterialTheme.colorScheme.onSecondaryContainer else MaterialTheme.colorScheme.primary
                     )
                     Spacer(modifier = Modifier.width(4.dp))
                     Text(
-                        text = "ادامه یادگیری",
+                        text = if (isComplete) "مرور دوره" else "ادامه یادگیری",
                         style = MaterialTheme.typography.bodySmall.copy(
                             fontWeight = FontWeight.Medium
                         ),
-                        color = MaterialTheme.colorScheme.primary
+                        color = if (isComplete) MaterialTheme.colorScheme.onSecondaryContainer else MaterialTheme.colorScheme.primary
                     )
                 }
 

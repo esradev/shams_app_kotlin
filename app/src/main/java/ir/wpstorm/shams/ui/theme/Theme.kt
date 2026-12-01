@@ -15,10 +15,10 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 
 private val DarkColorScheme = darkColorScheme(
-    primary = Emerald400,
+    primary = Teal400,
     onPrimary = Gray900,
-    primaryContainer = Emerald900,
-    onPrimaryContainer = Emerald100,
+    primaryContainer = Teal900,
+    onPrimaryContainer = Teal100,
     secondary = Color(0xFFE4C27A),
     onSecondary = Gray900,
     secondaryContainer = Color(0xFF41351F),
@@ -36,10 +36,10 @@ private val DarkColorScheme = darkColorScheme(
 )
 
 private val LightColorScheme = lightColorScheme(
-    primary = Emerald700,
+    primary = Teal700,
     onPrimary = Color.White,
-    primaryContainer = Emerald50,
-    onPrimaryContainer = Emerald900,
+    primaryContainer = Teal50,
+    onPrimaryContainer = Teal900,
     secondary = Color(0xFF80601E),
     onSecondary = Color.White,
     secondaryContainer = Color(0xFFF5EBD4),
@@ -48,7 +48,7 @@ private val LightColorScheme = lightColorScheme(
     onTertiary = Color.White,
     background = Gray50,
     surface = Color.White,
-    surfaceVariant = Color(0xFFEEF2ED),
+    surfaceVariant = Color(0xFFECF3EF),
     onBackground = Gray900,
     onSurface = Gray900,
     onSurfaceVariant = Gray600,
