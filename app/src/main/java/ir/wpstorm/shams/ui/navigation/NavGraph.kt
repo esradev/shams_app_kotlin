@@ -63,6 +63,12 @@ fun NavGraph(
                 },
                 onBack = {
                     navController.popBackStack()
+                },
+                onNavigateToCourses = {
+                    navController.navigate("categories") {
+                        popUpTo("categories") { inclusive = false }
+                        launchSingleTop = true
+                    }
                 }
             )
         }

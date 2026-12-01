@@ -69,7 +69,8 @@ import java.io.File
 fun LessonsListScreen(
     categoryId: Int,
     onLessonClick: (Int) -> Unit,
-    onBack: () -> Unit
+    onBack: () -> Unit,
+    onNavigateToCourses: () -> Unit
 ) {
     val context = LocalContext.current
     val application = context.applicationContext as ir.wpstorm.shams.ShamsApplication
@@ -174,6 +175,22 @@ fun LessonsListScreen(
                             Column(
                                 modifier = Modifier.padding(horizontal = AppSpacing.page, vertical = AppSpacing.large)
                             ) {
+                                Row(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .padding(bottom = AppSpacing.small),
+                                    horizontalArrangement = Arrangement.Start
+                                ) {
+                                    TextButton(onClick = onNavigateToCourses) {
+                                        Icon(
+                                            imageVector = Icons.Default.ChevronRight,
+                                            contentDescription = null
+                                        )
+                                        Spacer(modifier = Modifier.width(AppSpacing.xSmall))
+                                        Text(text = "بازگشت به همه دوره‌ها")
+                                    }
+                                }
+
                                 Card(
                                     modifier = Modifier.fillMaxWidth(),
                                     shape = MaterialTheme.shapes.large,

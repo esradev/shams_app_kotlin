@@ -163,21 +163,16 @@ private fun LearningWelcomeCard(
                 verticalArrangement = Arrangement.spacedBy(AppSpacing.small)
             ) {
                 Text(
-                    text = "السلام علیکم",
+                    text = "بسم الله الرحمن الرحیم",
                     style = MaterialTheme.typography.headlineSmall.copy(
                         fontWeight = FontWeight.Bold
                     ),
                     color = MaterialTheme.colorScheme.onPrimary
                 )
                 Text(
-                    text = "گامی آرام و پیوسته در مسیر یادگیری معارف اسلامی",
+                    text = "مجموعه دروس آیت‌الله سید محمدرضا حسینی آملی (حفظه‌الله)",
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.9f)
-                )
-                Text(
-                    text = "دروس آیت‌الله سید محمدرضا حسینی آملی (حفظه‌الله)",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.85f)
                 )
 
                 Row(
