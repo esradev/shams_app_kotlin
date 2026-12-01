@@ -36,24 +36,26 @@ private val DarkColorScheme = darkColorScheme(
 )
 
 private val LightColorScheme = lightColorScheme(
-    primary = Teal700,
-    onPrimary = Color.White,
-    primaryContainer = Teal50,
-    onPrimaryContainer = Teal900,
-    secondary = Color(0xFF80601E),
-    onSecondary = Color.White,
-    secondaryContainer = Color(0xFFF5EBD4),
-    onSecondaryContainer = Color(0xFF44330F),
-    tertiary = Pink40,
-    onTertiary = Color.White,
-    background = Gray50,
-    surface = Color.White,
-    surfaceVariant = Color(0xFFECF3EF),
-    onBackground = Gray900,
-    onSurface = Gray900,
-    onSurfaceVariant = Gray600,
-    outline = Gray400,
-    outlineVariant = Gray200
+    primary = LightPrimary,
+    onPrimary = LightOnPrimary,
+    primaryContainer = LightPrimaryContainer,
+    onPrimaryContainer = LightOnPrimaryContainer,
+    secondary = LightSecondary,
+    onSecondary = LightOnSecondary,
+    secondaryContainer = LightSecondaryContainer,
+    onSecondaryContainer = LightOnSecondaryContainer,
+    tertiary = LightTertiary,
+    onTertiary = LightOnTertiary,
+    tertiaryContainer = LightTertiaryContainer,
+    onTertiaryContainer = LightOnTertiaryContainer,
+    background = LightBackground,
+    surface = LightSurface,
+    surfaceVariant = LightSurfaceVariant,
+    onBackground = LightOnSurface,
+    onSurface = LightOnSurface,
+    onSurfaceVariant = LightOnSurfaceVariant,
+    outline = LightOutline,
+    outlineVariant = LightOutlineVariant
 )
 
 private val AppShapes = Shapes(
