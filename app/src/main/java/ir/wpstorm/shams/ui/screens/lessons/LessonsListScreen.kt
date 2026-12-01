@@ -5,6 +5,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -29,7 +30,6 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.RadioButton
@@ -45,9 +45,11 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.LayoutDirection
@@ -193,7 +195,7 @@ fun LessonsListScreen(
 
                                 Card(
                                     modifier = Modifier.fillMaxWidth(),
-                                    shape = MaterialTheme.shapes.large,
+                                    shape = MaterialTheme.shapes.extraLarge,
                                     colors = CardDefaults.cardColors(
                                         containerColor = MaterialTheme.colorScheme.surface
                                     ),
@@ -203,6 +205,11 @@ fun LessonsListScreen(
                                         modifier = Modifier.padding(AppSpacing.large),
                                         verticalArrangement = Arrangement.spacedBy(AppSpacing.small)
                                     ) {
+                                        Text(
+                                            text = "دوره آموزشی",
+                                            style = MaterialTheme.typography.labelLarge,
+                                            color = MaterialTheme.colorScheme.primary
+                                        )
                                         Text(
                                             text = currentCategory?.name ?: "نام درس",
                                             style = MaterialTheme.typography.headlineSmall.copy(
@@ -245,129 +252,192 @@ fun LessonsListScreen(
 
                                 Spacer(modifier = Modifier.height(24.dp))
 
-                                // Expandable description section
                                 if (currentCategory?.description?.isNotEmpty() == true) {
-                                    Column {
-                                        Row(
-                                            modifier = Modifier
-                                                .fillMaxWidth()
-                                                .clickable {
-                                                    isDescriptionExpanded = !isDescriptionExpanded
-                                                }
-                                                .padding(vertical = 4.dp),
-                                            horizontalArrangement = Arrangement.SpaceBetween,
-                                            verticalAlignment = Alignment.CenterVertically
+                                    Card(
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .clickable {
+                                                isDescriptionExpanded = !isDescriptionExpanded
+                                            },
+                                        shape = MaterialTheme.shapes.large,
+                                        colors = CardDefaults.cardColors(
+                                            containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f)
+                                        ),
+                                        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
+                                    ) {
+                                        Column(
+                                            modifier = Modifier.padding(AppSpacing.medium),
+                                            verticalArrangement = Arrangement.spacedBy(AppSpacing.small)
                                         ) {
-                                            Icon(
-                                                imageVector = if (isDescriptionExpanded) {
-                                                    Icons.Default.KeyboardArrowUp
-                                                } else {
-                                                    Icons.Default.KeyboardArrowDown
-                                                },
-                                                contentDescription = if (isDescriptionExpanded) "بستن" else "باز کردن",
-                                                tint = MaterialTheme.colorScheme.onSurfaceVariant
-                                            )
+                                            Row(
+                                                modifier = Modifier.fillMaxWidth(),
+                                                horizontalArrangement = Arrangement.SpaceBetween,
+                                                verticalAlignment = Alignment.CenterVertically
+                                            ) {
+                                                Icon(
+                                                    imageVector = if (isDescriptionExpanded) {
+                                                        Icons.Default.KeyboardArrowUp
+                                                    } else {
+                                                        Icons.Default.KeyboardArrowDown
+                                                    },
+                                                    contentDescription = if (isDescriptionExpanded) "بستن" else "باز کردن",
+                                                    tint = MaterialTheme.colorScheme.onSurfaceVariant
+                                                )
 
-                                            Text(
-                                                text = "در مورد درس",
-                                                        style = MaterialTheme.typography.titleMedium.copy(
-                                                            fontWeight = FontWeight.SemiBold
-                                                        ),
-                                                color = MaterialTheme.colorScheme.onBackground,
-                                                textAlign = TextAlign.Right
-                                            )
-                                        }
+                                                Text(
+                                                    text = "درباره این دوره",
+                                                    style = MaterialTheme.typography.titleMedium.copy(
+                                                        fontWeight = FontWeight.SemiBold
+                                                    ),
+                                                    color = MaterialTheme.colorScheme.onSurface,
+                                                    textAlign = TextAlign.Right
+                                                )
+                                            }
 
-                                        if (isDescriptionExpanded) {
-                                            Spacer(modifier = Modifier.height(8.dp))
-                                            Text(
-                                                text = currentCategory.description
-                                                    .replace(Regex("<[^>]+>"), "")
-                                                    .trim(),
-                                                style = MaterialTheme.typography.bodyMedium,
-                                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                                textAlign = TextAlign.Right,
-                                                modifier = Modifier.fillMaxWidth()
-                                            )
+                                            if (isDescriptionExpanded) {
+                                                Text(
+                                                    text = currentCategory.description
+                                                        .replace(Regex("<[^>]+>"), "")
+                                                        .trim(),
+                                                    style = MaterialTheme.typography.bodyMedium,
+                                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                                    textAlign = TextAlign.Right,
+                                                    modifier = Modifier.fillMaxWidth()
+                                                )
+                                            }
                                         }
                                     }
-
                                     Spacer(modifier = Modifier.height(24.dp))
                                 }
 
-                                // Sessions header
-                                Row(
+                                Card(
                                     modifier = Modifier.fillMaxWidth(),
-                                    horizontalArrangement = Arrangement.SpaceBetween,
-                                    verticalAlignment = Alignment.CenterVertically
+                                    shape = MaterialTheme.shapes.large,
+                                    colors = CardDefaults.cardColors(
+                                        containerColor = MaterialTheme.colorScheme.surface
+                                    ),
+                                    elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
                                 ) {
-                                    // Left side: Posts per page and Filter
-                                    Row(
-                                        verticalAlignment = Alignment.CenterVertically,
-                                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                                    Column(
+                                        modifier = Modifier.padding(AppSpacing.medium),
+                                        verticalArrangement = Arrangement.spacedBy(AppSpacing.medium)
                                     ) {
-                                        // Filter button
-                                        IconButton(
-                                            onClick = { showFilterDialog = true }
+                                        Row(
+                                            modifier = Modifier.fillMaxWidth(),
+                                            horizontalArrangement = Arrangement.SpaceBetween,
+                                            verticalAlignment = Alignment.CenterVertically
                                         ) {
-                                            Icon(
-                                                imageVector = Icons.Default.FilterList,
-                                                contentDescription = "فیلتر کردن",
-                                                tint = MaterialTheme.colorScheme.onSurfaceVariant
+                                            Text(
+                                                text = "جلسات دوره",
+                                                style = MaterialTheme.typography.titleMedium.copy(
+                                                    fontWeight = FontWeight.SemiBold
+                                                ),
+                                                color = MaterialTheme.colorScheme.onSurface
+                                            )
+                                            Text(
+                                                text = "${lessonUiState.totalPosts} جلسه".toPersianDigits(),
+                                                style = MaterialTheme.typography.labelMedium,
+                                                color = MaterialTheme.colorScheme.onPrimaryContainer,
+                                                modifier = Modifier
+                                                    .background(
+                                                        color = MaterialTheme.colorScheme.primaryContainer,
+                                                        shape = MaterialTheme.shapes.small
+                                                    )
+                                                    .padding(
+                                                        horizontal = AppSpacing.small,
+                                                        vertical = AppSpacing.xSmall
+                                                    )
                                             )
                                         }
 
-                                        // Posts per page selector
-                                        Box {
-                                            OutlinedButton(
-                                                onClick = { showPostsPerPageDropdown = true },
-                                                modifier = Modifier.height(36.dp)
+                                        Row(
+                                            modifier = Modifier.fillMaxWidth(),
+                                            horizontalArrangement = Arrangement.spacedBy(AppSpacing.small)
+                                        ) {
+                                            Column(
+                                                modifier = Modifier.weight(1f),
+                                                verticalArrangement = Arrangement.spacedBy(AppSpacing.xSmall)
                                             ) {
                                                 Text(
-                                                    text = "${lessonUiState.postsPerPage}".toPersianDigits(),
-                                                    style = MaterialTheme.typography.bodySmall
+                                                    text = "ترتیب نمایش",
+                                                    style = MaterialTheme.typography.labelMedium,
+                                                    color = MaterialTheme.colorScheme.onSurfaceVariant
                                                 )
-                                                Spacer(modifier = Modifier.width(4.dp))
-                                                Icon(
-                                                    imageVector = Icons.Default.ArrowDropDown,
-                                                    contentDescription = "انتخاب تعداد",
-                                                    modifier = Modifier.size(16.dp)
-                                                )
+                                                OutlinedButton(
+                                                    onClick = { showFilterDialog = true },
+                                                    modifier = Modifier.fillMaxWidth(),
+                                                    contentPadding = PaddingValues(
+                                                        horizontal = AppSpacing.small,
+                                                        vertical = AppSpacing.small
+                                                    )
+                                                ) {
+                                                    Icon(
+                                                        imageVector = Icons.Default.FilterList,
+                                                        contentDescription = null,
+                                                        modifier = Modifier.size(18.dp)
+                                                    )
+                                                    Spacer(modifier = Modifier.width(AppSpacing.xSmall))
+                                                    Text(
+                                                        text = if (lessonUiState.order == "desc") "جدیدترین" else "قدیمی‌ترین",
+                                                        maxLines = 1
+                                                    )
+                                                }
                                             }
 
-                                            DropdownMenu(
-                                                expanded = showPostsPerPageDropdown,
-                                                onDismissRequest = { showPostsPerPageDropdown = false }
+                                            Column(
+                                                modifier = Modifier.weight(1f),
+                                                verticalArrangement = Arrangement.spacedBy(AppSpacing.xSmall)
                                             ) {
-                                                listOf(10, 20, 30, 40, 50, 75, 100).forEach { count ->
-                                                    DropdownMenuItem(
-                                                        text = {
-                                                            Text(
-                                                                text = "$count درس در صفحه".toPersianDigits(),
-                                                                style = MaterialTheme.typography.bodyMedium
+                                                Text(
+                                                    text = "تعداد در هر صفحه",
+                                                    style = MaterialTheme.typography.labelMedium,
+                                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                                )
+                                                Box {
+                                                    OutlinedButton(
+                                                        onClick = { showPostsPerPageDropdown = true },
+                                                        modifier = Modifier.fillMaxWidth(),
+                                                        contentPadding = PaddingValues(
+                                                            horizontal = AppSpacing.small,
+                                                            vertical = AppSpacing.small
+                                                        )
+                                                    ) {
+                                                        Text(
+                                                            text = "${lessonUiState.postsPerPage} درس".toPersianDigits(),
+                                                            maxLines = 1
+                                                        )
+                                                        Spacer(modifier = Modifier.width(AppSpacing.xSmall))
+                                                        Icon(
+                                                            imageVector = Icons.Default.ArrowDropDown,
+                                                            contentDescription = "انتخاب تعداد در هر صفحه",
+                                                            modifier = Modifier.size(18.dp)
+                                                        )
+                                                    }
+
+                                                    DropdownMenu(
+                                                        expanded = showPostsPerPageDropdown,
+                                                        onDismissRequest = { showPostsPerPageDropdown = false }
+                                                    ) {
+                                                        listOf(10, 20, 30, 40, 50, 75, 100).forEach { count ->
+                                                            DropdownMenuItem(
+                                                                text = {
+                                                                    Text(
+                                                                        text = "$count درس در هر صفحه".toPersianDigits(),
+                                                                        style = MaterialTheme.typography.bodyMedium
+                                                                    )
+                                                                },
+                                                                onClick = {
+                                                                    lessonViewModel.changePostsPerPage(count)
+                                                                    showPostsPerPageDropdown = false
+                                                                }
                                                             )
-                                                        },
-                                                        onClick = {
-                                                            lessonViewModel.changePostsPerPage(count)
-                                                            showPostsPerPageDropdown = false
                                                         }
-                                                    )
+                                                    }
                                                 }
                                             }
                                         }
                                     }
-
-                                    Text(
-                                        text = "جلسه‌های دوره",
-                                        style = MaterialTheme.typography.titleMedium.copy(
-                                            fontWeight = FontWeight.SemiBold
-                                        ),
-                                        color = MaterialTheme.colorScheme.onBackground,
-                                        textAlign = TextAlign.Right
-                                    )
                                 }
-
-                                Spacer(modifier = Modifier.height(12.dp))
                             }
                         }
 
@@ -519,7 +589,7 @@ fun LessonsListScreen(
                         modifier = Modifier.padding(24.dp)
                     ) {
                         Text(
-                            text = "مرتب سازی بر اساس",
+                            text = "ترتیب نمایش جلسات",
                             style = MaterialTheme.typography.titleMedium.copy(
                                 fontWeight = FontWeight.Bold
                             ),
@@ -527,66 +597,112 @@ fun LessonsListScreen(
                             textAlign = TextAlign.Right,
                             modifier = Modifier.fillMaxWidth()
                         )
+                        Text(
+                            text = "جلسات را بر اساس تاریخ مرتب کنید",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            textAlign = TextAlign.Right,
+                            modifier = Modifier.fillMaxWidth()
+                        )
 
-                        Spacer(modifier = Modifier.height(16.dp))
+                        Spacer(modifier = Modifier.height(AppSpacing.medium))
 
-                        // Date options
-                        Column {
+                        Column(verticalArrangement = Arrangement.spacedBy(AppSpacing.small)) {
+                            val newestSelected =
+                                lessonUiState.orderBy == "date" && lessonUiState.order == "desc"
                             Row(
                                 modifier = Modifier
                                     .fillMaxWidth()
+                                    .clip(MaterialTheme.shapes.large)
+                                    .background(
+                                        if (newestSelected) {
+                                            MaterialTheme.colorScheme.primaryContainer
+                                        } else {
+                                            MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f)
+                                        }
+                                    )
                                     .selectable(
-                                        selected = (lessonUiState.orderBy == "date" && lessonUiState.order == "desc"),
+                                        selected = newestSelected,
                                         onClick = {
                                             lessonViewModel.changeOrder("date", "desc")
                                             showFilterDialog = false
-                                        }
+                                        },
+                                        role = Role.RadioButton
                                     )
-                                    .padding(vertical = 8.dp),
+                                    .padding(AppSpacing.small),
                                 verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.End
+                                horizontalArrangement = Arrangement.spacedBy(AppSpacing.small)
                             ) {
-                                Text(
-                                    text = "جدیدترین",
-                                    style = MaterialTheme.typography.bodyLarge,
-                                    textAlign = TextAlign.Right
-                                )
-                                Spacer(modifier = Modifier.width(8.dp))
+                                Column(modifier = Modifier.weight(1f)) {
+                                    Text(
+                                        text = "جدیدترین",
+                                        style = MaterialTheme.typography.titleSmall,
+                                        color = if (newestSelected) {
+                                            MaterialTheme.colorScheme.onPrimaryContainer
+                                        } else {
+                                            MaterialTheme.colorScheme.onSurface
+                                        },
+                                        textAlign = TextAlign.Right
+                                    )
+                                    Text(
+                                        text = "از جدیدترین به قدیمی‌ترین",
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        textAlign = TextAlign.Right
+                                    )
+                                }
                                 RadioButton(
-                                    selected = (lessonUiState.orderBy == "date" && lessonUiState.order == "desc"),
-                                    onClick = {
-                                        lessonViewModel.changeOrder("date", "desc")
-                                        showFilterDialog = false
-                                    }
+                                    selected = newestSelected,
+                                    onClick = null
                                 )
                             }
 
+                            val oldestSelected =
+                                lessonUiState.orderBy == "date" && lessonUiState.order == "asc"
                             Row(
                                 modifier = Modifier
                                     .fillMaxWidth()
+                                    .clip(MaterialTheme.shapes.large)
+                                    .background(
+                                        if (oldestSelected) {
+                                            MaterialTheme.colorScheme.primaryContainer
+                                        } else {
+                                            MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f)
+                                        }
+                                    )
                                     .selectable(
-                                        selected = (lessonUiState.orderBy == "date" && lessonUiState.order == "asc"),
+                                        selected = oldestSelected,
                                         onClick = {
                                             lessonViewModel.changeOrder("date", "asc")
                                             showFilterDialog = false
-                                        }
+                                        },
+                                        role = Role.RadioButton
                                     )
-                                    .padding(vertical = 8.dp),
+                                    .padding(AppSpacing.small),
                                 verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.End
+                                horizontalArrangement = Arrangement.spacedBy(AppSpacing.small)
                             ) {
-                                Text(
-                                    text = "قدیمی‌ترین",
-                                    style = MaterialTheme.typography.bodyLarge,
-                                    textAlign = TextAlign.Right
-                                )
-                                Spacer(modifier = Modifier.width(8.dp))
+                                Column(modifier = Modifier.weight(1f)) {
+                                    Text(
+                                        text = "قدیمی‌ترین",
+                                        style = MaterialTheme.typography.titleSmall,
+                                        color = if (oldestSelected) {
+                                            MaterialTheme.colorScheme.onPrimaryContainer
+                                        } else {
+                                            MaterialTheme.colorScheme.onSurface
+                                        },
+                                        textAlign = TextAlign.Right
+                                    )
+                                    Text(
+                                        text = "از قدیمی‌ترین به جدیدترین",
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        textAlign = TextAlign.Right
+                                    )
+                                }
                                 RadioButton(
-                                    selected = (lessonUiState.orderBy == "date" && lessonUiState.order == "asc"),
-                                    onClick = {
-                                        lessonViewModel.changeOrder("date", "asc")
-                                        showFilterDialog = false
-                                    }
+                                    selected = oldestSelected,
+                                    onClick = null
                                 )
                             }
                         }
