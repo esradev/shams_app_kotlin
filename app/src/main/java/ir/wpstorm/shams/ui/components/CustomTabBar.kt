@@ -13,7 +13,6 @@ import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.navigation.NavController
 import androidx.navigation.compose.currentBackStackEntryAsState
-import ir.wpstorm.shams.ui.theme.Emerald700
 
 @Composable
 fun CustomTabBar(
@@ -84,9 +83,9 @@ fun CustomTabBar(
                         }
                     },
                     colors = NavigationBarItemDefaults.colors(
-                        selectedIconColor = Emerald700,
-                        selectedTextColor = Emerald700,
-                        indicatorColor = Emerald700.copy(alpha = 0.12f),
+                        selectedIconColor = MaterialTheme.colorScheme.primary,
+                        selectedTextColor = MaterialTheme.colorScheme.primary,
+                        indicatorColor = MaterialTheme.colorScheme.primaryContainer,
                         unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
                         unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant
                     )

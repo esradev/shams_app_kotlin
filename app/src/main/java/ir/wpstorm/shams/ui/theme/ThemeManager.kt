@@ -1,6 +1,7 @@
 package ir.wpstorm.shams.ui.theme
 
 import android.content.Context
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -20,9 +21,9 @@ private val Context.dataStore: DataStore<Preferences> by preferencesDataStore(na
 class ThemeManager(private val context: Context) {
     private val DARK_THEME_KEY = booleanPreferencesKey("dark_theme")
 
-    val isDarkTheme: Flow<Boolean> = context.dataStore.data
+    val isDarkTheme: Flow<Boolean?> = context.dataStore.data
         .map { preferences ->
-            preferences[DARK_THEME_KEY] ?: false
+            preferences[DARK_THEME_KEY]
         }
 
     suspend fun setDarkTheme(isDark: Boolean) {
@@ -34,7 +35,8 @@ class ThemeManager(private val context: Context) {
 
 @Composable
 fun rememberThemeState(themeManager: ThemeManager): ThemeState {
-    val isDarkTheme by themeManager.isDarkTheme.collectAsState(initial = false)
+    val storedDarkTheme by themeManager.isDarkTheme.collectAsState(initial = null)
+    val isDarkTheme = storedDarkTheme ?: isSystemInDarkTheme()
     val scope = rememberCoroutineScope()
 
     return ThemeState(

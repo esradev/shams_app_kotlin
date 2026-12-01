@@ -26,6 +26,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import ir.wpstorm.shams.ui.theme.AppSpacing
 
 @Composable
 fun AppHeader(
@@ -41,15 +42,15 @@ fun AppHeader(
         Surface(
             modifier = modifier.fillMaxWidth(),
             color = MaterialTheme.colorScheme.surface,
-            tonalElevation = 0.dp,
-            shadowElevation = 0.dp
+            tonalElevation = 1.dp,
+            shadowElevation = 1.dp
         ) {
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
                     .statusBarsPadding()
                     .height(64.dp)
-                    .padding(horizontal = 4.dp),
+                    .padding(horizontal = AppSpacing.small),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
@@ -63,13 +64,13 @@ fun AppHeader(
                     textAlign = TextAlign.Start,
                     modifier = Modifier
                         .weight(1f)
-                        .padding(start = 12.dp)
+                        .padding(start = AppSpacing.small)
                 )
 
 
                 // Start side: Action buttons (in RTL, this appears on the left)
                 Row(
-                    horizontalArrangement = Arrangement.spacedBy(0.dp),
+                    horizontalArrangement = Arrangement.spacedBy(AppSpacing.xSmall),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     // Text Size Button

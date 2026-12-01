@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AccessTime
 import androidx.compose.material.icons.filled.BarChart
@@ -28,7 +27,6 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.painterResource
@@ -39,11 +37,8 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import ir.wpstorm.shams.R
-import ir.wpstorm.shams.ui.theme.Emerald400
-import ir.wpstorm.shams.ui.theme.Emerald50
-import ir.wpstorm.shams.ui.theme.Emerald700
-import ir.wpstorm.shams.ui.theme.Gray500
-import ir.wpstorm.shams.ui.theme.Gray700
+import ir.wpstorm.shams.ui.theme.AppSpacing
+import ir.wpstorm.shams.util.toPersianDigits
 import ir.wpstorm.shams.viewmodel.CategoryItem
 
 @Composable
@@ -57,17 +52,17 @@ fun CourseCard(
             modifier = modifier
                 .fillMaxWidth()
                 .clickable { onClick() }
-                .padding(vertical = 6.dp),
+                .padding(vertical = 4.dp),
             colors = CardDefaults.cardColors(
                 containerColor = MaterialTheme.colorScheme.surface
             ),
-            elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
-            shape = RoundedCornerShape(16.dp)
+            elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
+            shape = MaterialTheme.shapes.medium
         ) {
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(20.dp)
+                    .padding(AppSpacing.large)
             ) {
                 // Teacher Info Row at the top
                 Row(
@@ -90,14 +85,10 @@ fun CourseCard(
                         // Category Badge
                         Row(
                             modifier = Modifier
-                                .padding(top = 4.dp)
+                                .padding(top = AppSpacing.xSmall)
                                 .background(
-                                    color = if (MaterialTheme.colorScheme.surface == Color.White) {
-                                        Emerald50
-                                    } else {
-                                        Emerald700.copy(alpha = 0.3f)
-                                    },
-                                    shape = RoundedCornerShape(12.dp)
+                                    color = MaterialTheme.colorScheme.primaryContainer,
+                                    shape = MaterialTheme.shapes.small
                                 )
                                 .padding(horizontal = 10.dp, vertical = 4.dp),
                             verticalAlignment = Alignment.CenterVertically,
@@ -106,24 +97,15 @@ fun CourseCard(
                             Text(
                                 text = "درس خارج",
                                 style = MaterialTheme.typography.bodySmall.copy(
-                                    fontWeight = FontWeight.Medium,
-                                    fontSize = 11.sp
+                                    fontWeight = FontWeight.Medium
                                 ),
-                                color = if (MaterialTheme.colorScheme.surface == Color.White) {
-                                    Emerald700
-                                } else {
-                                    Emerald400
-                                }
+                                color = MaterialTheme.colorScheme.onPrimaryContainer
                             )
                             Icon(
                                 imageVector = Icons.Default.BarChart,
                                 contentDescription = "درس خارج",
                                 modifier = Modifier.size(12.dp),
-                                tint = if (MaterialTheme.colorScheme.surface == Color.White) {
-                                    Emerald700
-                                } else {
-                                    Emerald400
-                                }
+                                tint = MaterialTheme.colorScheme.onPrimaryContainer
                             )
                         }
                     }
@@ -146,10 +128,7 @@ fun CourseCard(
                 // Course Title
                 Text(
                     text = course.name,
-                    style = MaterialTheme.typography.titleLarge.copy(
-                        fontWeight = FontWeight.Bold,
-                        fontSize = 20.sp
-                    ),
+                    style = MaterialTheme.typography.titleLarge,
                     color = MaterialTheme.colorScheme.onSurface,
                     textAlign = TextAlign.Right,
                     maxLines = 2,
@@ -166,17 +145,14 @@ fun CourseCard(
 
                     Text(
                         text = cleanDescription,
-                        style = MaterialTheme.typography.bodyMedium.copy(
-                            fontSize = 14.sp,
-                            lineHeight = 22.sp
-                        ),
-                        color = Gray500,
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                         textAlign = TextAlign.Right,
                         maxLines = 2,
                         overflow = TextOverflow.Ellipsis,
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(top = 8.dp)
+                            .padding(top = AppSpacing.small)
                     )
                 }
 
@@ -198,17 +174,21 @@ fun CourseCard(
                         horizontalArrangement = Arrangement.spacedBy(6.dp)
                     ) {
                         Text(
-                            text = if (minutes > 0) "$hours:${minutes.toString().padStart(2, '0')} ساعت" else "$hours ساعت",
+                            text = if (minutes > 0) {
+                                "$hours:${minutes.toString().padStart(2, '0')} ساعت".toPersianDigits()
+                            } else {
+                                "$hours ساعت".toPersianDigits()
+                            },
                             style = MaterialTheme.typography.bodyMedium.copy(
                                 fontWeight = FontWeight.Medium
                             ),
-                            color = Gray700
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                         Icon(
                             imageVector = Icons.Default.AccessTime,
                             contentDescription = "مدت زمان",
                             modifier = Modifier.size(18.dp),
-                            tint = Emerald700
+                            tint = MaterialTheme.colorScheme.primary
                         )
                     }
 
@@ -220,17 +200,17 @@ fun CourseCard(
                         horizontalArrangement = Arrangement.spacedBy(6.dp)
                     ) {
                         Text(
-                            text = "${course.count} جلسه",
+                            text = "${course.count} جلسه".toPersianDigits(),
                             style = MaterialTheme.typography.bodyMedium.copy(
                                 fontWeight = FontWeight.Medium
                             ),
-                            color = Gray700
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                         Icon(
                             imageVector = Icons.Default.MenuBook,
                             contentDescription = "تعداد جلسات",
                             modifier = Modifier.size(18.dp),
-                            tint = Emerald700
+                            tint = MaterialTheme.colorScheme.primary
                         )
                     }
                 }

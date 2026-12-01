@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
@@ -19,16 +18,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
-import ir.wpstorm.shams.ui.theme.Emerald400
-import ir.wpstorm.shams.ui.theme.Emerald50
-import ir.wpstorm.shams.ui.theme.Emerald700
+import ir.wpstorm.shams.util.toPersianDigits
 
 @Composable
 fun SearchNavigationBar(
@@ -46,12 +41,8 @@ fun SearchNavigationBar(
             modifier = modifier
                 .fillMaxWidth()
                 .background(
-                    color = if (MaterialTheme.colorScheme.surface == Color.White) {
-                        Emerald50
-                    } else {
-                        Emerald700.copy(alpha = 0.2f)
-                    },
-                    shape = RoundedCornerShape(topStart = 12.dp, topEnd = 12.dp)
+                    color = MaterialTheme.colorScheme.primaryContainer,
+                    shape = MaterialTheme.shapes.medium
                 )
                 .padding(horizontal = 16.dp, vertical = 8.dp)
         ) {
@@ -65,11 +56,7 @@ fun SearchNavigationBar(
                     style = MaterialTheme.typography.bodyMedium.copy(
                         fontWeight = FontWeight.Medium
                     ),
-                    color = if (MaterialTheme.colorScheme.surface == Color.White) {
-                        Emerald700
-                    } else {
-                        Emerald400
-                    },
+                    color = MaterialTheme.colorScheme.onPrimaryContainer,
                     textAlign = TextAlign.Right
                 )
 
@@ -78,15 +65,9 @@ fun SearchNavigationBar(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
-                        text = "${currentMatchIndex + 1} از $totalMatches",
-                        style = MaterialTheme.typography.bodySmall.copy(
-                            fontSize = 12.sp
-                        ),
-                        color = if (MaterialTheme.colorScheme.surface == Color.White) {
-                            Emerald700
-                        } else {
-                            Emerald400
-                        }
+                        text = "${currentMatchIndex + 1} از $totalMatches".toPersianDigits(),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onPrimaryContainer
                     )
 
                     IconButton(
@@ -97,11 +78,7 @@ fun SearchNavigationBar(
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.KeyboardArrowLeft,
                             contentDescription = "مطابقت بعدی",
-                            tint = if (MaterialTheme.colorScheme.surface == Color.White) {
-                                Emerald700
-                            } else {
-                                Emerald400
-                            }
+                            tint = MaterialTheme.colorScheme.onPrimaryContainer
                         )
                     }
 
@@ -113,11 +90,7 @@ fun SearchNavigationBar(
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
                             contentDescription = "مطابقت قبلی",
-                            tint = if (MaterialTheme.colorScheme.surface == Color.White) {
-                                Emerald700
-                            } else {
-                                Emerald400
-                            }
+                            tint = MaterialTheme.colorScheme.onPrimaryContainer
                         )
                     }
                 }

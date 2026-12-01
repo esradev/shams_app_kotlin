@@ -14,7 +14,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.OpenInNew
 import androidx.compose.material.icons.filled.Add
@@ -51,9 +50,10 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import ir.wpstorm.shams.data.db.DownloadedAudioEntity
-import ir.wpstorm.shams.ui.theme.Emerald700
+import ir.wpstorm.shams.ui.theme.AppSpacing
 import ir.wpstorm.shams.ui.theme.TextSizeScale
 import ir.wpstorm.shams.ui.theme.TextSizeState
+import ir.wpstorm.shams.util.toPersianDigits
 import ir.wpstorm.shams.viewmodel.SettingsViewModel
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -78,20 +78,10 @@ fun SettingsScreen(
         LazyColumn(
             modifier = modifier
                 .fillMaxSize()
-                .padding(horizontal = 16.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp),
-            contentPadding = PaddingValues(bottom = 80.dp) // Add bottom padding for tab bar
+                .padding(horizontal = AppSpacing.page),
+            verticalArrangement = Arrangement.spacedBy(AppSpacing.large),
+            contentPadding = PaddingValues(bottom = AppSpacing.xLarge)
         ) {
-            item {
-                Text(
-                    text = "تنظیمات",
-                    style = MaterialTheme.typography.headlineMedium.copy(
-                        fontWeight = FontWeight.Bold
-                    ),
-                    color = MaterialTheme.colorScheme.onSurface
-                )
-            }
-
             // Text Size Settings Section
             textSizeState?.let { textSize ->
                 item {
@@ -111,7 +101,7 @@ fun SettingsScreen(
                                 Icon(
                                     imageVector = Icons.Default.TextFields,
                                     contentDescription = null,
-                                    tint = Emerald700,
+                                    tint = MaterialTheme.colorScheme.primary,
                                     modifier = Modifier.size(24.dp)
                                 )
                                 Spacer(modifier = Modifier.width(8.dp))
@@ -253,7 +243,7 @@ fun SettingsScreen(
                             Icon(
                                 imageVector = Icons.Default.Storage,
                                 contentDescription = null,
-                                tint = Emerald700,
+                                tint = MaterialTheme.colorScheme.primary,
                                 modifier = Modifier.size(24.dp)
                             )
                             Spacer(modifier = Modifier.width(8.dp))
@@ -269,7 +259,7 @@ fun SettingsScreen(
                         Spacer(modifier = Modifier.height(8.dp))
 
                         Text(
-                            text = "تعداد: ${uiState.downloadedAudios.size} فایل",
+                            text = "تعداد: ${uiState.downloadedAudios.size} فایل".toPersianDigits(),
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -489,7 +479,7 @@ private fun DownloadedAudioItem(
 ) {
     Card(
         modifier = modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(12.dp),
+        shape = MaterialTheme.shapes.medium,
         colors = CardDefaults.cardColors(
             containerColor = MaterialTheme.colorScheme.surface
         ),
@@ -606,9 +596,9 @@ fun SettingSwitch(
 
 private fun formatFileSize(bytes: Long): String {
     return when {
-        bytes >= 1_000_000 -> String.format("%.1f مگابایت", bytes / 1_000_000.0)
-        bytes >= 1_000 -> String.format("%.1f کیلوبایت", bytes / 1_000.0)
-        else -> "$bytes بایت"
+        bytes >= 1_000_000 -> String.format(Locale.US, "%.1f مگابایت", bytes / 1_000_000.0).toPersianDigits()
+        bytes >= 1_000 -> String.format(Locale.US, "%.1f کیلوبایت", bytes / 1_000.0).toPersianDigits()
+        else -> "$bytes بایت".toPersianDigits()
     }
 }
 

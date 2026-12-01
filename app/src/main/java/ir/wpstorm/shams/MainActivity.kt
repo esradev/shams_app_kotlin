@@ -9,9 +9,11 @@ import androidx.compose.material3.Surface
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.runtime.SideEffect
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.compose.rememberNavController
+import com.google.accompanist.systemuicontroller.rememberSystemUiController
 import ir.wpstorm.shams.ui.components.MainScaffold
 import ir.wpstorm.shams.ui.navigation.NavGraph
 import ir.wpstorm.shams.ui.theme.ShamsAlMaarifTheme
@@ -35,8 +37,18 @@ class MainActivity : ComponentActivity() {
 
             ShamsAlMaarifTheme(
                 darkTheme = themeState.isDarkTheme,
-                textScale = textSizeState.textScale
+                textScale = textSizeState.textScale,
+                dynamicColor = false
             ) {
+                val systemUiController = rememberSystemUiController()
+                val statusBarColor = MaterialTheme.colorScheme.background
+                SideEffect {
+                    systemUiController.setStatusBarColor(
+                        color = statusBarColor,
+                        darkIcons = !themeState.isDarkTheme
+                    )
+                }
+
                 Surface(
                     modifier = Modifier.fillMaxSize(),
                     color = MaterialTheme.colorScheme.background

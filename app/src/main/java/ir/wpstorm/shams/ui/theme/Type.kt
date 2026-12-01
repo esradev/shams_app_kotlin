@@ -9,109 +9,109 @@ import androidx.compose.ui.unit.sp
 // Create typography with dynamic text scale
 fun createTypography(textScale: Float = 1.0f) = Typography(
     displayLarge = TextStyle(
-        fontFamily = FontFamily.Default,
+        fontFamily = FontFamily.SansSerif,
         fontWeight = FontWeight.Normal,
         fontSize = (57 * textScale).sp,
-        lineHeight = (64 * textScale).sp,
-        letterSpacing = (-0.25 * textScale).sp
+        lineHeight = (72 * textScale).sp,
+        letterSpacing = 0.sp
     ),
     displayMedium = TextStyle(
-        fontFamily = FontFamily.Default,
+        fontFamily = FontFamily.SansSerif,
         fontWeight = FontWeight.Normal,
         fontSize = (45 * textScale).sp,
-        lineHeight = (52 * textScale).sp,
+        lineHeight = (60 * textScale).sp,
         letterSpacing = 0.sp
     ),
     displaySmall = TextStyle(
-        fontFamily = FontFamily.Default,
+        fontFamily = FontFamily.SansSerif,
         fontWeight = FontWeight.Normal,
         fontSize = (36 * textScale).sp,
-        lineHeight = (44 * textScale).sp,
+        lineHeight = (48 * textScale).sp,
         letterSpacing = 0.sp
     ),
     headlineLarge = TextStyle(
-        fontFamily = FontFamily.Default,
-        fontWeight = FontWeight.Normal,
+        fontFamily = FontFamily.SansSerif,
+        fontWeight = FontWeight.SemiBold,
         fontSize = (32 * textScale).sp,
-        lineHeight = (40 * textScale).sp,
+        lineHeight = (44 * textScale).sp,
         letterSpacing = 0.sp
     ),
     headlineMedium = TextStyle(
-        fontFamily = FontFamily.Default,
-        fontWeight = FontWeight.Normal,
+        fontFamily = FontFamily.SansSerif,
+        fontWeight = FontWeight.SemiBold,
         fontSize = (28 * textScale).sp,
-        lineHeight = (36 * textScale).sp,
+        lineHeight = (40 * textScale).sp,
         letterSpacing = 0.sp
     ),
     headlineSmall = TextStyle(
-        fontFamily = FontFamily.Default,
-        fontWeight = FontWeight.Normal,
+        fontFamily = FontFamily.SansSerif,
+        fontWeight = FontWeight.SemiBold,
         fontSize = (24 * textScale).sp,
-        lineHeight = (32 * textScale).sp,
+        lineHeight = (36 * textScale).sp,
         letterSpacing = 0.sp
     ),
     titleLarge = TextStyle(
-        fontFamily = FontFamily.Default,
-        fontWeight = FontWeight.Normal,
+        fontFamily = FontFamily.SansSerif,
+        fontWeight = FontWeight.SemiBold,
         fontSize = (22 * textScale).sp,
-        lineHeight = (28 * textScale).sp,
+        lineHeight = (32 * textScale).sp,
         letterSpacing = 0.sp
     ),
     titleMedium = TextStyle(
-        fontFamily = FontFamily.Default,
+        fontFamily = FontFamily.SansSerif,
         fontWeight = FontWeight.Medium,
         fontSize = (16 * textScale).sp,
-        lineHeight = (24 * textScale).sp,
-        letterSpacing = (0.15 * textScale).sp
+        lineHeight = (28 * textScale).sp,
+        letterSpacing = 0.sp
     ),
     titleSmall = TextStyle(
-        fontFamily = FontFamily.Default,
+        fontFamily = FontFamily.SansSerif,
         fontWeight = FontWeight.Medium,
         fontSize = (14 * textScale).sp,
-        lineHeight = (20 * textScale).sp,
-        letterSpacing = (0.1 * textScale).sp
+        lineHeight = (24 * textScale).sp,
+        letterSpacing = 0.sp
     ),
     bodyLarge = TextStyle(
-        fontFamily = FontFamily.Default,
+        fontFamily = FontFamily.SansSerif,
         fontWeight = FontWeight.Normal,
         fontSize = (16 * textScale).sp,
-        lineHeight = (24 * textScale).sp,
-        letterSpacing = (0.5 * textScale).sp
+        lineHeight = (28 * textScale).sp,
+        letterSpacing = 0.sp
     ),
     bodyMedium = TextStyle(
-        fontFamily = FontFamily.Default,
+        fontFamily = FontFamily.SansSerif,
         fontWeight = FontWeight.Normal,
         fontSize = (14 * textScale).sp,
-        lineHeight = (20 * textScale).sp,
-        letterSpacing = (0.25 * textScale).sp
+        lineHeight = (24 * textScale).sp,
+        letterSpacing = 0.sp
     ),
     bodySmall = TextStyle(
-        fontFamily = FontFamily.Default,
+        fontFamily = FontFamily.SansSerif,
         fontWeight = FontWeight.Normal,
         fontSize = (12 * textScale).sp,
-        lineHeight = (16 * textScale).sp,
-        letterSpacing = (0.4 * textScale).sp
+        lineHeight = (20 * textScale).sp,
+        letterSpacing = 0.sp
     ),
     labelLarge = TextStyle(
-        fontFamily = FontFamily.Default,
+        fontFamily = FontFamily.SansSerif,
         fontWeight = FontWeight.Medium,
         fontSize = (14 * textScale).sp,
-        lineHeight = (20 * textScale).sp,
-        letterSpacing = (0.1 * textScale).sp
+        lineHeight = (24 * textScale).sp,
+        letterSpacing = 0.sp
     ),
     labelMedium = TextStyle(
-        fontFamily = FontFamily.Default,
+        fontFamily = FontFamily.SansSerif,
         fontWeight = FontWeight.Medium,
         fontSize = (12 * textScale).sp,
-        lineHeight = (16 * textScale).sp,
-        letterSpacing = (0.5 * textScale).sp
+        lineHeight = (20 * textScale).sp,
+        letterSpacing = 0.sp
     ),
     labelSmall = TextStyle(
-        fontFamily = FontFamily.Default,
+        fontFamily = FontFamily.SansSerif,
         fontWeight = FontWeight.Medium,
         fontSize = (11 * textScale).sp,
-        lineHeight = (16 * textScale).sp,
-        letterSpacing = (0.5 * textScale).sp
+        lineHeight = (18 * textScale).sp,
+        letterSpacing = 0.sp
     )
 )
 

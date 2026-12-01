@@ -34,7 +34,6 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.text.font.FontWeight
@@ -48,10 +47,6 @@ import ir.wpstorm.shams.ui.components.GlobalError
 import ir.wpstorm.shams.ui.components.GlobalLoading
 import ir.wpstorm.shams.ui.components.HighlightableHtmlRenderer
 import ir.wpstorm.shams.ui.components.SearchNavigationBar
-import ir.wpstorm.shams.ui.theme.Emerald400
-import ir.wpstorm.shams.ui.theme.Emerald700
-import ir.wpstorm.shams.ui.theme.Gray50
-import ir.wpstorm.shams.ui.theme.Gray900
 import ir.wpstorm.shams.util.DownloadHelper
 import ir.wpstorm.shams.viewmodel.GlobalAudioPlayerViewModel
 import ir.wpstorm.shams.viewmodel.LessonViewModel
@@ -148,13 +143,7 @@ fun LessonScreen(
         Scaffold(
             modifier = Modifier
                 .fillMaxSize()
-                .background(
-                    if (MaterialTheme.colorScheme.background == Color.White) {
-                        Gray50
-                    } else {
-                        Gray900
-                    }
-                ),
+                .background(MaterialTheme.colorScheme.background),
             bottomBar = {
                 Column {
                     // Show search navigation if there's a search query and matches
@@ -353,11 +342,7 @@ fun LessonScreen(
                                     },
                                     modifier = Modifier.fillMaxWidth(),
                                     colors = ButtonDefaults.buttonColors(
-                                        containerColor = if (MaterialTheme.colorScheme.surface == Color.White) {
-                                            Emerald700
-                                        } else {
-                                            Emerald400
-                                        }
+                                        containerColor = MaterialTheme.colorScheme.primary
                                     )
                                 ) {
                                     Row(

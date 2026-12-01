@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.CheckCircle
@@ -22,7 +21,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -31,9 +29,6 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import ir.wpstorm.shams.data.db.LessonEntity
-import ir.wpstorm.shams.ui.theme.Emerald400
-import ir.wpstorm.shams.ui.theme.Emerald700
-import ir.wpstorm.shams.ui.theme.Gray500
 
 @Composable
 fun LessonCard(
@@ -52,8 +47,8 @@ fun LessonCard(
             colors = CardDefaults.cardColors(
                 containerColor = MaterialTheme.colorScheme.surface
             ),
-            elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
-            shape = RoundedCornerShape(12.dp)
+            elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
+            shape = MaterialTheme.shapes.medium
         ) {
             Row(
                 modifier = Modifier
@@ -69,8 +64,7 @@ fun LessonCard(
                     Text(
                         text = lesson.title,
                         style = MaterialTheme.typography.titleMedium.copy(
-                            fontWeight = FontWeight.SemiBold,
-                            fontSize = 17.sp
+                            fontWeight = FontWeight.SemiBold
                         ),
                         color = MaterialTheme.colorScheme.onSurface,
                         textAlign = TextAlign.Right,
@@ -88,20 +82,20 @@ fun LessonCard(
                             Icon(
                                 imageVector = Icons.Default.CheckCircle,
                                 contentDescription = "تکمیل شده",
-                                tint = Emerald700,
+                                tint = MaterialTheme.colorScheme.primary,
                                 modifier = Modifier.size(16.dp)
                             )
                             Spacer(modifier = Modifier.padding(end = 4.dp))
                             Text(
                                 text = "تکمیل شده",
                                 style = MaterialTheme.typography.bodySmall,
-                                color = Emerald700,
+                                color = MaterialTheme.colorScheme.primary,
                                 textAlign = TextAlign.Right
                             )
                             Text(
                                 text = " • ",
                                 style = MaterialTheme.typography.bodySmall,
-                                color = Gray500,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 modifier = Modifier.padding(horizontal = 4.dp)
                             )
                         }
@@ -111,20 +105,20 @@ fun LessonCard(
                             Icon(
                                 imageVector = Icons.Default.CloudDone,
                                 contentDescription = "دانلود شده",
-                                tint = Emerald700,
+                                tint = MaterialTheme.colorScheme.primary,
                                 modifier = Modifier.size(16.dp)
                             )
                             Spacer(modifier = Modifier.padding(end = 4.dp))
                             Text(
                                 text = "دانلود شده",
                                 style = MaterialTheme.typography.bodySmall,
-                                color = Emerald700,
+                                color = MaterialTheme.colorScheme.primary,
                                 textAlign = TextAlign.Right
                             )
                             Text(
                                 text = " • ",
                                 style = MaterialTheme.typography.bodySmall,
-                                color = Gray500,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 modifier = Modifier.padding(horizontal = 4.dp)
                             )
                         }
@@ -133,7 +127,7 @@ fun LessonCard(
                         Text(
                             text = lesson.dateOfLesson ?: "تاریخ نامشخص",
                             style = MaterialTheme.typography.bodySmall,
-                            color = Gray500,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
                             textAlign = TextAlign.Right
                         )
                     }
@@ -145,11 +139,7 @@ fun LessonCard(
                 Icon(
                     imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
                     contentDescription = "باز کردن درس",
-                    tint = if (MaterialTheme.colorScheme.surface == Color.White) {
-                        Emerald700
-                    } else {
-                        Emerald400
-                    },
+                    tint = MaterialTheme.colorScheme.primary,
                     modifier = Modifier.size(24.dp)
                 )
             }

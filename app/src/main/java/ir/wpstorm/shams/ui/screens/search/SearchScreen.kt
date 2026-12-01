@@ -10,19 +10,14 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextFieldDefaults
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.collectAsState
@@ -30,26 +25,23 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLayoutDirection
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.LayoutDirection
-import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import ir.wpstorm.shams.data.db.LessonEntity
 import ir.wpstorm.shams.ui.components.EmptyState
 import ir.wpstorm.shams.ui.components.GlobalError
 import ir.wpstorm.shams.ui.components.GlobalLoading
 import ir.wpstorm.shams.ui.components.LessonCard
-import ir.wpstorm.shams.ui.theme.Gray50
-import ir.wpstorm.shams.ui.theme.Gray900
+import ir.wpstorm.shams.ui.theme.AppSpacing
+import ir.wpstorm.shams.util.toPersianDigits
 import ir.wpstorm.shams.viewmodel.SearchViewModel
 import ir.wpstorm.shams.viewmodel.SearchViewModelFactory
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SearchScreen(
-    onLessonClick: (Int, String) -> Unit, // Added query parameter for highlighting
-    onBack: () -> Unit
+    onLessonClick: (Int, String) -> Unit
 ) {
     val context = LocalContext.current
     val application = context.applicationContext as ir.wpstorm.shams.ShamsApplication
@@ -59,74 +51,45 @@ fun SearchScreen(
 
     val uiState by viewModel.uiState.collectAsState()
 
-    val isDarkTheme = MaterialTheme.colorScheme.background == Gray900
-
     CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
-        Scaffold(
+        Column(
             modifier = Modifier
                 .fillMaxSize()
-                .background(
-                    if (isDarkTheme) Gray900 else Gray50
-                ),
-            topBar = {
-                TopAppBar(
-                    title = {
-                        Text(
-                            text = "جستجو در درس‌ها",
-                            textAlign = TextAlign.Right
-                        )
-                    },
-                    navigationIcon = {
-                        IconButton(onClick = onBack) {
-                            Icon(
-                                imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                                contentDescription = "بازگشت"
-                            )
-                        }
-                    }
-                )
-            }
-        ) { paddingValues ->
-            Column(
+                .background(MaterialTheme.colorScheme.background)
+        ) {
+            OutlinedTextField(
+                value = uiState.query,
+                onValueChange = viewModel::onQueryChange,
+                placeholder = {
+                    Text(
+                        "عنوان درس، محتوا یا کلمه کلیدی را جستجو کنید...",
+                        textAlign = TextAlign.Right
+                    )
+                },
+                leadingIcon = {
+                    Icon(
+                        imageVector = Icons.Default.Search,
+                        contentDescription = "جستجو"
+                    )
+                },
                 modifier = Modifier
-                    .fillMaxSize()
-                    .padding(paddingValues)
-                    .background(
-                        if (isDarkTheme) Gray900 else Gray50
-                    )
-            ) {
-                // Search input
-                OutlinedTextField(
-                    value = uiState.query,
-                    onValueChange = viewModel::onQueryChange,
-                    placeholder = {
-                        Text(
-                            "عنوان درس، محتوا یا کلمه کلیدی را جستجو کنید...",
-                            textAlign = TextAlign.Right
-                        )
-                    },
-                    leadingIcon = {
-                        Icon(
-                            imageVector = Icons.Default.Search,
-                            contentDescription = "جستجو"
-                        )
-                    },
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 16.dp, vertical = 12.dp),
-                    singleLine = true,
-                    shape = RoundedCornerShape(12.dp),
-                    colors = TextFieldDefaults.colors(
-                        unfocusedContainerColor = MaterialTheme.colorScheme.surface
-                    )
+                    .fillMaxWidth()
+                    .padding(horizontal = AppSpacing.page, vertical = AppSpacing.small),
+                singleLine = true,
+                shape = MaterialTheme.shapes.medium,
+                colors = TextFieldDefaults.colors(
+                    unfocusedContainerColor = MaterialTheme.colorScheme.surface
                 )
+            )
 
-                // Search results
+            Box(
+                modifier = Modifier
+                    .weight(1f)
+                    .fillMaxWidth()
+            ) {
                 when {
                     uiState.isLoading -> {
-                        GlobalLoading(
-                            message = "در حال جستجو..."
-                        )
+                        GlobalLoading(message = "در حال جستجو...")
                     }
 
                     uiState.error != null -> {
@@ -138,42 +101,34 @@ fun SearchScreen(
                     }
 
                     uiState.query.isBlank() -> {
-                        Box(
-                            modifier = Modifier.fillMaxSize()
-                        ) {
-                            Column(
-                                modifier = Modifier.padding(32.dp)
-                            ) {
+                        Column(modifier = Modifier.padding(AppSpacing.xxLarge)) {
+                            Text(
+                                text = "راهنمای جستجو",
+                                style = MaterialTheme.typography.titleLarge,
+                                color = MaterialTheme.colorScheme.onBackground,
+                                textAlign = TextAlign.Right,
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(bottom = AppSpacing.large)
+                            )
+
+                            val tips = listOf(
+                                "عنوان درس را جستجو کنید",
+                                "از کلمات کلیدی محتوا استفاده کنید",
+                                "نام استاد را وارد کنید",
+                                "موضوع درس را تایپ کنید"
+                            )
+
+                            tips.forEach { tip ->
                                 Text(
-                                    text = "راهنمای جستجو",
-                                    style = MaterialTheme.typography.titleLarge.copy(
-                                        fontWeight = FontWeight.Bold
-                                    ),
-                                    color = MaterialTheme.colorScheme.onBackground,
+                                    text = "• $tip",
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                                     textAlign = TextAlign.Right,
                                     modifier = Modifier
                                         .fillMaxWidth()
-                                        .padding(bottom = 16.dp)
+                                        .padding(vertical = AppSpacing.xSmall)
                                 )
-
-                                val tips = listOf(
-                                    "عنوان درس را جستجو کنید",
-                                    "از کلمات کلیدی محتوا استفاده کنید",
-                                    "نام استاد را وارد کنید",
-                                    "موضوع درس را تایپ کنید"
-                                )
-
-                                tips.forEach { tip ->
-                                    Text(
-                                        text = "• $tip",
-                                        style = MaterialTheme.typography.bodyMedium,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                        textAlign = TextAlign.Right,
-                                        modifier = Modifier
-                                            .fillMaxWidth()
-                                            .padding(vertical = 4.dp)
-                                    )
-                                }
                             }
                         }
                     }
@@ -186,27 +141,26 @@ fun SearchScreen(
                     }
 
                     else -> {
-                        Column {
+                        Column(modifier = Modifier.fillMaxSize()) {
                             Text(
-                                text = "${uiState.results.size} نتیجه برای «${uiState.query}»",
+                                text = "${uiState.results.size} نتیجه برای «${uiState.query}»".toPersianDigits(),
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 textAlign = TextAlign.Right,
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .padding(horizontal = 16.dp, vertical = 8.dp)
+                                    .padding(horizontal = AppSpacing.page, vertical = AppSpacing.small)
                             )
 
                             LazyColumn(
-                                modifier = Modifier.fillMaxSize(),
+                                modifier = Modifier.weight(1f),
                                 contentPadding = PaddingValues(
-                                    horizontal = 16.dp,
-                                    vertical = 8.dp
+                                    horizontal = AppSpacing.page,
+                                    vertical = AppSpacing.small
                                 ),
-                                verticalArrangement = Arrangement.spacedBy(8.dp)
+                                verticalArrangement = Arrangement.spacedBy(AppSpacing.small)
                             ) {
                                 itemsIndexed(uiState.results) { index, result ->
-                                    // Convert SearchResultItem to LessonEntity for the card
                                     val lessonEntity = LessonEntity(
                                         id = result.id,
                                         title = result.title,
@@ -220,11 +174,6 @@ fun SearchScreen(
                                         lessonNumber = index + 1,
                                         onClick = { onLessonClick(result.id, uiState.query) }
                                     )
-                                }
-
-                                // Bottom spacing
-                                item {
-                                    Box(modifier = Modifier.padding(bottom = 80.dp))
                                 }
                             }
                         }

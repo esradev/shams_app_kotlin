@@ -1,13 +1,13 @@
 # Islamic LMS UI Improvement Checklist
 
-UI-focused roadmap based on the current Compose screens and components. The app already has Persian RTL layouts, course and lesson cards, progress, search, downloads, a green/emerald palette, dark mode, and text-size controls. All items below are suggestions and are not started.
+UI-focused roadmap based on the current Compose screens and components. Phase 1 is complete; the remaining phases are the next suggested improvements.
 
 ## Phase 1 — Establish a consistent visual system
 
-- [ ] **Define a calm Islamic-learning visual identity.** Refine the emerald/neutral palette, typography, spacing, corner radii, and elevation into reusable Material theme tokens. Keep decoration subtle and ensure readable contrast in light and dark themes.
-- [ ] **Make Persian typography consistent.** Review Persian/Arabic font support, line height, number formatting, and title/body hierarchy across screens; avoid clipping at the largest text-size setting.
-- [ ] **Standardize screen structure.** Align page titles, content margins, card spacing, bottom navigation spacing, loading/error/empty states, and back navigation.
-- [ ] **Keep theme colors predictable.** Review Android dynamic color behavior so the app's chosen learning identity remains coherent across devices, while retaining usable system light/dark settings.
+- [x] **Define a calm Islamic-learning visual identity.** Centralize the emerald/warm-neutral palette, spacing, corner radii, and subtle card elevations; use semantic Material colors in light and dark themes.
+- [x] **Make Persian typography consistent.** Use the platform sans-serif fallback with Persian-friendly line heights, consistent text hierarchy, scalable UI text, and Persian digits for visible numeric labels.
+- [x] **Standardize screen structure.** Use the shared app header/back navigation, consistent page margins and card spacing, shared background and navigation colors, and Material-based loading/error/empty states.
+- [x] **Keep theme colors predictable.** Disable Android dynamic colors for the app's visual identity and follow the system light/dark setting until the user chooses a persisted theme.
 
 ## Phase 2 — Improve the learner's main journey
 

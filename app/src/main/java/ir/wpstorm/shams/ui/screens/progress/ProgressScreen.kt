@@ -16,7 +16,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material3.Card
@@ -31,32 +30,24 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import ir.wpstorm.shams.ui.components.EmptyState
 import ir.wpstorm.shams.ui.components.GlobalError
 import ir.wpstorm.shams.ui.components.GlobalLoading
-import ir.wpstorm.shams.ui.theme.Emerald400
-import ir.wpstorm.shams.ui.theme.Emerald50
-import ir.wpstorm.shams.ui.theme.Emerald700
-import ir.wpstorm.shams.ui.theme.Gray200
-import ir.wpstorm.shams.ui.theme.Gray50
-import ir.wpstorm.shams.ui.theme.Gray500
-import ir.wpstorm.shams.ui.theme.Gray700
-import ir.wpstorm.shams.ui.theme.Gray900
 import ir.wpstorm.shams.viewmodel.CourseProgressWithCategory
 import ir.wpstorm.shams.viewmodel.ProgressViewModel
 import ir.wpstorm.shams.viewmodel.ProgressViewModelFactory
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
+import ir.wpstorm.shams.ui.theme.AppSpacing
+import ir.wpstorm.shams.util.toPersianDigits
 
 @Composable
 fun ProgressScreen(
@@ -73,15 +64,11 @@ fun ProgressScreen(
     val progressViewModel: ProgressViewModel = viewModel(factory = progressFactory)
     val progressUiState by progressViewModel.uiState.collectAsState()
 
-    val isDarkTheme = MaterialTheme.colorScheme.background == Gray900
-
     CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                .background(
-                    if (isDarkTheme) Gray900 else Gray50
-                )
+                .background(MaterialTheme.colorScheme.background)
         ) {
             when {
                 progressUiState.error != null -> {
@@ -108,28 +95,16 @@ fun ProgressScreen(
                 else -> {
                     LazyColumn(
                         modifier = Modifier.fillMaxSize(),
-                        contentPadding = PaddingValues(bottom = 80.dp)
+                        contentPadding = PaddingValues(bottom = AppSpacing.xLarge)
                     ) {
                         item {
                             Column(
-                                modifier = Modifier.padding(24.dp)
+                                modifier = Modifier.padding(AppSpacing.page)
                             ) {
-                                Text(
-                                    text = "پیشرفت یادگیری",
-                                    style = MaterialTheme.typography.headlineSmall.copy(
-                                        fontWeight = FontWeight.Bold,
-                                        fontSize = 24.sp
-                                    ),
-                                    color = MaterialTheme.colorScheme.onBackground,
-                                    textAlign = TextAlign.Right
-                                )
-
-                                Spacer(modifier = Modifier.height(8.dp))
-
                                 Text(
                                     text = "دوره‌هایی که در حال یادگیری آن‌ها هستید",
                                     style = MaterialTheme.typography.bodyMedium,
-                                    color = Gray700,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                                     textAlign = TextAlign.Right
                                 )
                             }
@@ -148,7 +123,7 @@ fun ProgressScreen(
                                         lessonId
                                     )
                                 },
-                                modifier = Modifier.padding(horizontal = 24.dp, vertical = 4.dp)
+                                modifier = Modifier.padding(horizontal = AppSpacing.page, vertical = AppSpacing.xSmall)
                             )
                         }
                     }
@@ -172,8 +147,8 @@ private fun ProgressCard(
         colors = CardDefaults.cardColors(
             containerColor = MaterialTheme.colorScheme.surface
         ),
-        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
-        shape = RoundedCornerShape(12.dp)
+        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
+        shape = MaterialTheme.shapes.medium
     ) {
         Column(
             modifier = Modifier
@@ -184,8 +159,7 @@ private fun ProgressCard(
             Text(
                 text = progressItem.categoryName,
                 style = MaterialTheme.typography.titleMedium.copy(
-                    fontWeight = FontWeight.SemiBold,
-                    fontSize = 18.sp
+                    fontWeight = FontWeight.SemiBold
                 ),
                 color = MaterialTheme.colorScheme.onSurface,
                 textAlign = TextAlign.Right
@@ -200,21 +174,17 @@ private fun ProgressCard(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    text = "${progressItem.progressPercentage}%",
+                    text = "${progressItem.progressPercentage}٪".toPersianDigits(),
                     style = MaterialTheme.typography.bodyLarge.copy(
                         fontWeight = FontWeight.Bold
                     ),
-                    color = if (MaterialTheme.colorScheme.surface == Color.White) {
-                        Emerald700
-                    } else {
-                        Emerald400
-                    }
+                    color = MaterialTheme.colorScheme.primary
                 )
 
                 Text(
-                    text = "${progressItem.progress.completedLessons} از ${progressItem.progress.totalLessons} درس",
+                    text = "${progressItem.progress.completedLessons} از ${progressItem.progress.totalLessons} درس".toPersianDigits(),
                     style = MaterialTheme.typography.bodyMedium,
-                    color = Gray700,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                     textAlign = TextAlign.Right
                 )
             }
@@ -227,12 +197,8 @@ private fun ProgressCard(
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(8.dp),
-                color = if (MaterialTheme.colorScheme.surface == Color.White) {
-                    Emerald700
-                } else {
-                    Emerald400
-                },
-                trackColor = Gray200
+                color = MaterialTheme.colorScheme.primary,
+                trackColor = MaterialTheme.colorScheme.surfaceVariant
             )
 
             Spacer(modifier = Modifier.height(12.dp))
@@ -248,12 +214,8 @@ private fun ProgressCard(
                     modifier = Modifier
                         .clickable { onContinueLearning() }
                         .background(
-                            color = if (MaterialTheme.colorScheme.surface == Color.White) {
-                                Emerald50
-                            } else {
-                                Emerald700.copy(alpha = 0.3f)
-                            },
-                            shape = RoundedCornerShape(8.dp)
+                            color = MaterialTheme.colorScheme.primaryContainer,
+                            shape = MaterialTheme.shapes.small
                         )
                         .padding(horizontal = 12.dp, vertical = 6.dp),
                     verticalAlignment = Alignment.CenterVertically,
@@ -263,11 +225,7 @@ private fun ProgressCard(
                         imageVector = Icons.Default.PlayArrow,
                         contentDescription = "ادامه",
                         modifier = Modifier.size(18.dp),
-                        tint = if (MaterialTheme.colorScheme.surface == Color.White) {
-                            Emerald700
-                        } else {
-                            Emerald400
-                        }
+                        tint = MaterialTheme.colorScheme.primary
                     )
                     Spacer(modifier = Modifier.width(4.dp))
                     Text(
@@ -275,18 +233,14 @@ private fun ProgressCard(
                         style = MaterialTheme.typography.bodySmall.copy(
                             fontWeight = FontWeight.Medium
                         ),
-                        color = if (MaterialTheme.colorScheme.surface == Color.White) {
-                            Emerald700
-                        } else {
-                            Emerald400
-                        }
+                        color = MaterialTheme.colorScheme.primary
                     )
                 }
 
                 Text(
                     text = formatDate(progressItem.progress.lastAccessedAt),
                     style = MaterialTheme.typography.bodySmall,
-                    color = Gray500,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                     textAlign = TextAlign.Left
                 )
             }
@@ -303,9 +257,9 @@ private fun formatDate(timestamp: Long): String {
 
     return when {
         minutes < 1 -> "الان"
-        minutes < 60 -> "$minutes دقیقه پیش"
-        hours < 24 -> "$hours ساعت پیش"
-        days < 7 -> "$days روز پیش"
+        minutes < 60 -> "$minutes دقیقه پیش".toPersianDigits()
+        hours < 24 -> "$hours ساعت پیش".toPersianDigits()
+        days < 7 -> "$days روز پیش".toPersianDigits()
         else -> {
             val formatter = SimpleDateFormat("yyyy/MM/dd", Locale("fa", "IR"))
             formatter.format(Date(timestamp))

@@ -1,6 +1,7 @@
 package ir.wpstorm.shams.ui.components
 
 import android.widget.Toast
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -14,6 +15,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
@@ -42,12 +44,13 @@ fun MainScaffold(
     val isLessonScreen = currentDestination?.startsWith("lesson/") == true
 
     val isHome = currentDestination == "categories"
-    val showBackButton = !isHome && currentDestination != "search" && currentDestination != "settings"
+    val showBackButton = !isHome && currentDestination != "settings"
 
     // Get page title based on current destination
     val pageTitle = when {
         currentDestination == "search" -> "جستجو"
         currentDestination == "settings" -> "تنظیمات"
+        currentDestination == "my-progress" -> "پیشرفت"
         currentDestination?.startsWith("lessons/") == true -> "دروس"
         currentDestination?.startsWith("lesson/") == true -> "درس"
         else -> ""
@@ -159,9 +162,13 @@ fun MainScaffold(
             }
 
             // Main content
-            Box(modifier = Modifier.weight(1f)) {
+            Box(
+                modifier = Modifier
+                    .weight(1f)
+                    .background(MaterialTheme.colorScheme.background)
+            ) {
                 val contentPaddingValues = PaddingValues(
-                    bottom = 0.dp // Remove bottom padding to eliminate white space
+                    bottom = 0.dp
                 )
                 content(contentPaddingValues)
             }

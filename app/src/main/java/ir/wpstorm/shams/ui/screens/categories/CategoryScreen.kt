@@ -1,7 +1,6 @@
 package ir.wpstorm.shams.ui.screens.categories
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -14,26 +13,23 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.google.accompanist.systemuicontroller.rememberSystemUiController
 import ir.wpstorm.shams.ui.components.CourseCard
 import ir.wpstorm.shams.ui.components.EmptyState
 import ir.wpstorm.shams.ui.components.GlobalError
 import ir.wpstorm.shams.ui.components.GlobalLoading
 import ir.wpstorm.shams.viewmodel.CategoryViewModel
 import ir.wpstorm.shams.viewmodel.CategoryViewModelFactory
+import ir.wpstorm.shams.ui.theme.AppSpacing
 
 @Composable
 fun CategoryScreen(
@@ -45,17 +41,6 @@ fun CategoryScreen(
     val factory = CategoryViewModelFactory(repository)
     val viewModel: CategoryViewModel = viewModel(factory = factory)
     val uiState by viewModel.uiState.collectAsState()
-
-    // Status bar styling
-    val systemUiController = rememberSystemUiController()
-    val isDarkTheme = isSystemInDarkTheme()
-
-    SideEffect {
-        systemUiController.setStatusBarColor(
-            color = if (isDarkTheme) Color(0xFF1C1917) else Color(0xFFF0FDF4),
-            darkIcons = !isDarkTheme
-        )
-    }
 
     CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
         Box(
@@ -90,23 +75,22 @@ fun CategoryScreen(
                         modifier = Modifier
                             .fillMaxSize()
                             .background(MaterialTheme.colorScheme.background),
-                        contentPadding = PaddingValues(bottom = 30.dp) // Add bottom padding for tab bar
+                        contentPadding = PaddingValues(bottom = AppSpacing.large)
                     ) {
                         item {
                             Column(
-                                modifier = Modifier.padding(24.dp)
+                                modifier = Modifier.padding(AppSpacing.page)
                             ) {
                                 Text(
                                     text = "تمام دروس خارج",
                                     style = MaterialTheme.typography.headlineSmall.copy(
                                         fontWeight = FontWeight.SemiBold,
-                                        fontSize = 20.sp
                                     ),
                                     color = MaterialTheme.colorScheme.onBackground,
                                     textAlign = TextAlign.Right,
                                     modifier = Modifier
                                         .fillMaxWidth()
-                                        .padding(bottom = 32.dp)
+                                        .padding(bottom = AppSpacing.xxLarge)
                                 )
                             }
                         }
@@ -117,13 +101,13 @@ fun CategoryScreen(
                             CourseCard(
                                 course = category,
                                 onClick = { onCategoryClick(category.id) },
-                                modifier = Modifier.padding(horizontal = 24.dp, vertical = 4.dp)
+                                modifier = Modifier.padding(horizontal = AppSpacing.page, vertical = AppSpacing.xSmall)
                             )
                         }
 
                         // Add bottom padding for better scrolling experience
                         item {
-                            Box(modifier = Modifier.padding(bottom = 24.dp))
+                            Box(modifier = Modifier.padding(bottom = AppSpacing.xLarge))
                         }
                     }
                 }

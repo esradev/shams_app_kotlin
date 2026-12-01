@@ -16,6 +16,7 @@ The app currently includes:
 - Audio download tracking and downloaded-audio management.
 - Lesson completion and course progress screens.
 - Dark theme and adjustable text size.
+- Shared Material 3 visual system with a calm emerald/warm-neutral palette, Persian-friendly typography and numerals, reusable spacing and shape tokens, and system-aware light/dark defaults.
 - Local Room storage and offline/cache fallbacks for lesson data.
 
 ## Main code map
@@ -55,9 +56,9 @@ All application source is under `app/src/main/java/ir/wpstorm/shams/`.
 
 ## Tests and current verification
 
-There are local unit-test and instrumented-test source sets, but their current tests are template smoke tests (a basic arithmetic assertion and a package-name assertion), not tests of app features.
+There are local unit-test and instrumented-test source sets. The unit tests include template smoke tests and a focused Persian-digit formatting test; the debug Kotlin compile and unit-test suite passed on 2026-12-01 with `.\gradlew.bat :app:compileDebugKotlin :app:testDebugUnitTest`.
 
-The release app bundle was built successfully with `.\gradlew.bat :app:bundleRelease` on 2026-12-01. The unit-test suite has not been run as part of this verification.
+The release app bundle was built successfully with `.\gradlew.bat :app:bundleRelease` on 2026-12-01. The debug compile and unit-test suite were also verified on 2026-12-01.
 
 ## Maintenance notes
 

@@ -17,7 +17,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.selection.selectable
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.filled.ChevronLeft
@@ -52,21 +51,17 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.lifecycle.viewmodel.compose.viewModel
 import ir.wpstorm.shams.ui.components.GlobalError
 import ir.wpstorm.shams.ui.components.GlobalLoading
 import ir.wpstorm.shams.ui.components.LessonCard
-import ir.wpstorm.shams.ui.theme.Emerald400
-import ir.wpstorm.shams.ui.theme.Emerald50
-import ir.wpstorm.shams.ui.theme.Emerald700
-import ir.wpstorm.shams.ui.theme.Gray50
-import ir.wpstorm.shams.ui.theme.Gray900
 import ir.wpstorm.shams.viewmodel.CategoryViewModel
 import ir.wpstorm.shams.viewmodel.CategoryViewModelFactory
 import ir.wpstorm.shams.viewmodel.LessonsListViewModel
 import ir.wpstorm.shams.viewmodel.LessonsListViewModelFactory
+import ir.wpstorm.shams.ui.theme.AppSpacing
+import ir.wpstorm.shams.util.toPersianDigits
 
 @Composable
 fun LessonsListScreen(
@@ -132,15 +127,11 @@ fun LessonsListScreen(
         lessonViewModel.loadLessonsForCategory(categoryId, 1)
     }
 
-    val isDarkTheme = MaterialTheme.colorScheme.background == Gray900
-
     CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                .background(
-                    if (isDarkTheme) Gray900 else Gray50
-                )
+                .background(MaterialTheme.colorScheme.background)
         ) {
             when {
                 lessonUiState.error != null -> {
@@ -171,7 +162,7 @@ fun LessonsListScreen(
                         // Category header section
                         item {
                             Column(
-                                modifier = Modifier.padding(horizontal = 16.dp, vertical = 20.dp)
+                                modifier = Modifier.padding(horizontal = AppSpacing.page, vertical = AppSpacing.large)
                             ) {
                                 // Category title and badge
                                 Row(
@@ -181,9 +172,8 @@ fun LessonsListScreen(
                                 ) {
                                     Text(
                                         text = currentCategory?.name ?: "نام درس",
-                                        style = MaterialTheme.typography.headlineMedium.copy(
-                                            fontWeight = FontWeight.Bold,
-                                            fontSize = 24.sp
+                                        style = MaterialTheme.typography.headlineSmall.copy(
+                                            fontWeight = FontWeight.Bold
                                         ),
                                         color = MaterialTheme.colorScheme.onBackground,
                                         textAlign = TextAlign.Right,
@@ -219,19 +209,11 @@ fun LessonsListScreen(
                                         style = MaterialTheme.typography.bodySmall.copy(
                                             fontWeight = FontWeight.Medium
                                         ),
-                                        color = if (MaterialTheme.colorScheme.surface == Color.White) {
-                                            Emerald700
-                                        } else {
-                                            Emerald400
-                                        },
+                                        color = MaterialTheme.colorScheme.onPrimaryContainer,
                                         modifier = Modifier
                                             .background(
-                                                color = if (MaterialTheme.colorScheme.surface == Color.White) {
-                                                    Emerald50
-                                                } else {
-                                                    Emerald700.copy(alpha = 0.3f)
-                                                },
-                                                shape = RoundedCornerShape(12.dp)
+                                                color = MaterialTheme.colorScheme.primaryContainer,
+                                                shape = MaterialTheme.shapes.small
                                             )
                                             .padding(horizontal = 8.dp, vertical = 2.dp)
                                     )
@@ -264,10 +246,9 @@ fun LessonsListScreen(
 
                                             Text(
                                                 text = "در مورد درس",
-                                                style = MaterialTheme.typography.titleMedium.copy(
-                                                    fontWeight = FontWeight.SemiBold,
-                                                    fontSize = 18.sp
-                                                ),
+                                                        style = MaterialTheme.typography.titleMedium.copy(
+                                                            fontWeight = FontWeight.SemiBold
+                                                        ),
                                                 color = MaterialTheme.colorScheme.onBackground,
                                                 textAlign = TextAlign.Right
                                             )
@@ -279,9 +260,7 @@ fun LessonsListScreen(
                                                 text = currentCategory.description
                                                     .replace(Regex("<[^>]+>"), "")
                                                     .trim(),
-                                                style = MaterialTheme.typography.bodyMedium.copy(
-                                                    lineHeight = 24.sp
-                                                ),
+                                                style = MaterialTheme.typography.bodyMedium,
                                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                                                 textAlign = TextAlign.Right,
                                                 modifier = Modifier.fillMaxWidth()
@@ -321,7 +300,7 @@ fun LessonsListScreen(
                                                 modifier = Modifier.height(36.dp)
                                             ) {
                                                 Text(
-                                                    text = "${lessonUiState.postsPerPage}",
+                                                    text = "${lessonUiState.postsPerPage}".toPersianDigits(),
                                                     style = MaterialTheme.typography.bodySmall
                                                 )
                                                 Spacer(modifier = Modifier.width(4.dp))
@@ -340,7 +319,7 @@ fun LessonsListScreen(
                                                     DropdownMenuItem(
                                                         text = {
                                                             Text(
-                                                                text = "$count درس در صفحه",
+                                                                text = "$count درس در صفحه".toPersianDigits(),
                                                                 style = MaterialTheme.typography.bodyMedium
                                                             )
                                                         },
@@ -357,8 +336,7 @@ fun LessonsListScreen(
                                     Text(
                                         text = "جلسات",
                                         style = MaterialTheme.typography.titleMedium.copy(
-                                            fontWeight = FontWeight.SemiBold,
-                                            fontSize = 18.sp
+                                            fontWeight = FontWeight.SemiBold
                                         ),
                                         color = MaterialTheme.colorScheme.onBackground,
                                         textAlign = TextAlign.Right
@@ -424,15 +402,11 @@ fun LessonsListScreen(
                                     .size(36.dp)
                                     .background(
                                         color = if (canGoBack) {
-                                            if (MaterialTheme.colorScheme.surface == Color.White) {
-                                                Emerald700
-                                            } else {
-                                                Emerald400
-                                            }
+                                            MaterialTheme.colorScheme.primary
                                         } else {
                                             MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.3f)
                                         },
-                                        shape = RoundedCornerShape(8.dp)
+                                        shape = MaterialTheme.shapes.small
                                     )
                                     .clickable(enabled = canGoBack) { lessonViewModel.goToPreviousPage() },
                                 contentAlignment = Alignment.Center
@@ -455,7 +429,7 @@ fun LessonsListScreen(
                                 horizontalArrangement = Arrangement.spacedBy(4.dp)
                             ) {
                                 Text(
-                                    text = "${lessonUiState.currentPage}",
+                                    text = "${lessonUiState.currentPage}".toPersianDigits(),
                                     style = MaterialTheme.typography.bodyMedium.copy(
                                         fontWeight = FontWeight.Bold
                                     ),
@@ -467,7 +441,7 @@ fun LessonsListScreen(
                                     color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f)
                                 )
                                 Text(
-                                    text = "${lessonUiState.totalPages}",
+                                    text = "${lessonUiState.totalPages}".toPersianDigits(),
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
@@ -479,15 +453,11 @@ fun LessonsListScreen(
                                     .size(36.dp)
                                     .background(
                                         color = if (canGoForward) {
-                                            if (MaterialTheme.colorScheme.surface == Color.White) {
-                                                Emerald700
-                                            } else {
-                                                Emerald400
-                                            }
+                                            MaterialTheme.colorScheme.primary
                                         } else {
                                             MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.3f)
                                         },
-                                        shape = RoundedCornerShape(8.dp)
+                                        shape = MaterialTheme.shapes.small
                                     )
                                     .clickable(enabled = canGoForward) { lessonViewModel.goToNextPage() },
                                 contentAlignment = Alignment.Center
@@ -517,7 +487,7 @@ fun LessonsListScreen(
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(16.dp),
-                    shape = RoundedCornerShape(16.dp)
+                    shape = MaterialTheme.shapes.large
                 ) {
                     Column(
                         modifier = Modifier.padding(24.dp)

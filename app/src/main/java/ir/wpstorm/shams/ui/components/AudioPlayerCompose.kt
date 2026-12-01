@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CloudDownload
 import androidx.compose.material.icons.filled.Delete
@@ -49,10 +48,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import ir.wpstorm.shams.player.AudioPlayer
-import ir.wpstorm.shams.ui.theme.Emerald700
-import ir.wpstorm.shams.ui.theme.Gray400
+import ir.wpstorm.shams.util.toPersianDigits
 
 @Composable
 fun AudioPlayerCompose(
@@ -77,7 +74,7 @@ fun AudioPlayerCompose(
     fun formatTime(timeMs: Long): String {
         val minutes = (timeMs / 1000) / 60
         val seconds = (timeMs / 1000) % 60
-        return "%d:%02d".format(minutes, seconds)
+        return "%d:%02d".format(minutes, seconds).toPersianDigits()
     }
 
     fun togglePlaybackSpeed() {
@@ -112,8 +109,7 @@ fun AudioPlayerCompose(
                         Text(
                             text = formatTime(duration),
                             style = MaterialTheme.typography.bodySmall.copy(
-                                fontFamily = FontFamily.Monospace,
-                                fontSize = 12.sp
+                                fontFamily = FontFamily.Monospace
                             ),
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             textAlign = TextAlign.Center,
@@ -131,17 +127,16 @@ fun AudioPlayerCompose(
                             enabled = duration > 0,
                             modifier = Modifier.weight(1f),
                             colors = SliderDefaults.colors(
-                                thumbColor = Emerald700,
-                                activeTrackColor = Emerald700,
-                                inactiveTrackColor = Gray400
+                                thumbColor = MaterialTheme.colorScheme.primary,
+                                activeTrackColor = MaterialTheme.colorScheme.primary,
+                                inactiveTrackColor = MaterialTheme.colorScheme.outlineVariant
                             )
                         )
 
                         Text(
                             text = formatTime(currentPosition),
                             style = MaterialTheme.typography.bodySmall.copy(
-                                fontFamily = FontFamily.Monospace,
-                                fontSize = 12.sp
+                                fontFamily = FontFamily.Monospace
                             ),
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             textAlign = TextAlign.Center,
@@ -162,8 +157,8 @@ fun AudioPlayerCompose(
                     Box(
                         modifier = Modifier
                             .background(
-                                color = Emerald700.copy(alpha = 0.1f),
-                                shape = RoundedCornerShape(6.dp)
+                                color = MaterialTheme.colorScheme.primaryContainer,
+                                shape = MaterialTheme.shapes.extraSmall
                             )
                             .clickable { togglePlaybackSpeed() }
                             .padding(horizontal = 6.dp, vertical = 6.dp),
@@ -174,18 +169,17 @@ fun AudioPlayerCompose(
                             horizontalArrangement = Arrangement.spacedBy(4.dp)
                         ) {
                             Text(
-                                text = "${playbackSpeed}×",
+                                text = "${playbackSpeed}×".toPersianDigits(),
                                 style = MaterialTheme.typography.bodySmall.copy(
-                                    fontWeight = FontWeight.Medium,
-                                    fontSize = 12.sp
+                                    fontWeight = FontWeight.Medium
                                 ),
-                                color = Emerald700
+                                color = MaterialTheme.colorScheme.onPrimaryContainer
                             )
                             Icon(
                                 imageVector = Icons.Default.Speed,
                                 contentDescription = "سرعت پخش",
                                 modifier = Modifier.size(18.dp),
-                                tint = Emerald700
+                                tint = MaterialTheme.colorScheme.onPrimaryContainer
                             )
                         }
                     }
@@ -196,7 +190,7 @@ fun AudioPlayerCompose(
                             .clickable { audioPlayer.rewind() }
                             .background(
                                 color = Color.Transparent,
-                                shape = RoundedCornerShape(8.dp)
+                                shape = MaterialTheme.shapes.small
                             )
                             .padding(8.dp)
                     ) {
@@ -214,7 +208,7 @@ fun AudioPlayerCompose(
                             .size(48.dp)
                             .clip(CircleShape)
                             .background(
-                                color = if (isLoaded) Emerald700 else Gray400
+                                color = if (isLoaded) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceVariant
                             )
                             .clickable(enabled = isLoaded) {
                                 if (isPlaying) {
@@ -249,7 +243,7 @@ fun AudioPlayerCompose(
                             .clickable { audioPlayer.forward() }
                             .background(
                                 color = Color.Transparent,
-                                shape = RoundedCornerShape(8.dp)
+                                shape = MaterialTheme.shapes.small
                             )
                             .padding(8.dp)
                     ) {
@@ -266,11 +260,11 @@ fun AudioPlayerCompose(
                         modifier = Modifier
                             .background(
                                 color = when {
-                                    isDownloaded -> Color(0x1A6B7280) // Gray with alpha
-                                    isDownloading -> Emerald700.copy(alpha = 0.1f)
-                                    else -> Color(0x1A6B7280)
+                                    isDownloaded -> MaterialTheme.colorScheme.surfaceVariant
+                                    isDownloading -> MaterialTheme.colorScheme.primaryContainer
+                                    else -> MaterialTheme.colorScheme.surfaceVariant
                                 },
-                                shape = RoundedCornerShape(6.dp)
+                                shape = MaterialTheme.shapes.extraSmall
                             )
                             .clickable(enabled = !isDownloading) {
                                 if (isDownloaded) {
@@ -288,13 +282,12 @@ fun AudioPlayerCompose(
                                     horizontalAlignment = Alignment.CenterHorizontally
                                 ) {
                                     Text(
-                                        text = "${(downloadProgress * 100).toInt()}%",
+                                        text = "${(downloadProgress * 100).toInt()}٪".toPersianDigits(),
                                         style = MaterialTheme.typography.bodySmall.copy(
                                             fontWeight = FontWeight.Bold,
-                                            fontFamily = FontFamily.Monospace,
-                                            fontSize = 10.sp
+                                            fontFamily = FontFamily.Monospace
                                         ),
-                                        color = Emerald700
+                                        color = MaterialTheme.colorScheme.onPrimaryContainer
                                     )
                                 }
                             }
@@ -303,7 +296,7 @@ fun AudioPlayerCompose(
                                     imageVector = Icons.Default.Delete,
                                     contentDescription = "حذف فایل دانلود شده",
                                     modifier = Modifier.size(16.dp),
-                                    tint = Color(0xFFDC2626) // Red color
+                                    tint = MaterialTheme.colorScheme.error
                                 )
                             }
                             else -> {

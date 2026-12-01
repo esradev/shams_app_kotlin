@@ -16,7 +16,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Pause
@@ -47,11 +46,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import ir.wpstorm.shams.ui.theme.Emerald700
-import ir.wpstorm.shams.ui.theme.Gray50
-import ir.wpstorm.shams.ui.theme.Gray700
-import ir.wpstorm.shams.ui.theme.Gray900
 import ir.wpstorm.shams.viewmodel.GlobalAudioPlayerUiState
+import ir.wpstorm.shams.util.toPersianDigits
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -93,14 +89,10 @@ fun MiniAudioPlayer(
                 )
                 .clickable(
                     interactionSource = remember { MutableInteractionSource() },
-                    indication = ripple(color = Emerald700.copy(alpha = 0.1f)),
+                    indication = ripple(color = MaterialTheme.colorScheme.primary.copy(alpha = 0.1f)),
                     onClick = { onPlayerClick() }
                 ),
-            color = if (MaterialTheme.colorScheme.surface == Color.White) {
-                Color.White
-            } else {
-                Gray900
-            }
+            color = MaterialTheme.colorScheme.surface
         ) {
             Column(
                 modifier = Modifier.fillMaxWidth()
@@ -118,15 +110,11 @@ fun MiniAudioPlayer(
                         .height(2.dp),
                     colors = SliderDefaults.colors(
                         thumbColor = Color.Transparent,
-                        activeTrackColor = Emerald700,
-                        inactiveTrackColor = if (MaterialTheme.colorScheme.surface == Color.White) {
-                            Gray50
-                        } else {
-                            Gray700.copy(alpha = 0.2f)
-                        },
+                        activeTrackColor = MaterialTheme.colorScheme.primary,
+                        inactiveTrackColor = MaterialTheme.colorScheme.surfaceVariant,
                         disabledThumbColor = Color.Transparent,
-                        disabledActiveTrackColor = Emerald700.copy(alpha = 0.5f),
-                        disabledInactiveTrackColor = Gray700.copy(alpha = 0.2f)
+                        disabledActiveTrackColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.5f),
+                        disabledInactiveTrackColor = MaterialTheme.colorScheme.surfaceVariant
                     ),
                     thumb = { /* Empty thumb for minimal look */ }
                 )
@@ -149,7 +137,7 @@ fun MiniAudioPlayer(
                                 onClick = { onPlayPauseClick() }
                             ),
                         shape = CircleShape,
-                        color = if (uiState.isLoaded) Emerald700 else Gray700.copy(alpha = 0.3f),
+                        color = if (uiState.isLoaded) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceVariant,
                         shadowElevation = 2.dp
                     ) {
                         Box(
@@ -175,9 +163,7 @@ fun MiniAudioPlayer(
                         Text(
                             text = uiState.currentAudio?.title ?: "در حال پخش...",
                             style = MaterialTheme.typography.bodyMedium.copy(
-                                fontWeight = FontWeight.Medium,
-                                fontSize = 14.sp,
-                                lineHeight = 18.sp
+                                fontWeight = FontWeight.Medium
                             ),
                             color = MaterialTheme.colorScheme.onSurface,
                             textAlign = TextAlign.Right,
@@ -197,24 +183,23 @@ fun MiniAudioPlayer(
                                 verticalAlignment = Alignment.CenterVertically,
                                 horizontalArrangement = Arrangement.spacedBy(4.dp),
                                 modifier = Modifier
-                                    .clip(RoundedCornerShape(4.dp))
+                                    .clip(MaterialTheme.shapes.extraSmall)
                                     .clickable { onSpeedChange() }
-                                    .background(Emerald700.copy(alpha = 0.1f))
+                                    .background(MaterialTheme.colorScheme.primaryContainer)
                                     .padding(horizontal = 6.dp, vertical = 2.dp)
                             ) {
                                 Icon(
                                     imageVector = Icons.Default.Speed,
                                     contentDescription = "سرعت پخش",
                                     modifier = Modifier.size(12.dp),
-                                    tint = Emerald700
+                                    tint = MaterialTheme.colorScheme.onPrimaryContainer
                                 )
                                 Text(
-                                    text = "${uiState.playbackSpeed}x",
+                                    text = "${uiState.playbackSpeed}×".toPersianDigits(),
                                     style = MaterialTheme.typography.bodySmall.copy(
-                                        fontSize = 11.sp,
                                         fontWeight = FontWeight.Medium
                                     ),
-                                    color = Emerald700
+                                    color = MaterialTheme.colorScheme.onPrimaryContainer
                                 )
                             }
 
@@ -223,10 +208,7 @@ fun MiniAudioPlayer(
                             val totalTime = formatTime(uiState.duration)
                             Text(
                                 text = "$currentTime / $totalTime",
-                                style = MaterialTheme.typography.bodySmall.copy(
-                                    fontSize = 12.sp,
-                                    lineHeight = 16.sp
-                                ),
+                                style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 textAlign = TextAlign.Left,
                                 modifier = Modifier.alpha(0.8f)
@@ -264,5 +246,5 @@ fun MiniAudioPlayer(
 private fun formatTime(timeMs: Long): String {
     val minutes = (timeMs / 1000) / 60
     val seconds = (timeMs / 1000) % 60
-    return "%d:%02d".format(minutes, seconds)
+    return "%d:%02d".format(minutes, seconds).toPersianDigits()
 }

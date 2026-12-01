@@ -94,9 +94,6 @@ fun NavGraph(
             SearchScreen(
                 onLessonClick = { lessonId, query ->
                     navController.navigate("lesson/$lessonId?query=$query")
-                },
-                onBack = {
-                    navController.popBackStack()
                 }
             )
         }

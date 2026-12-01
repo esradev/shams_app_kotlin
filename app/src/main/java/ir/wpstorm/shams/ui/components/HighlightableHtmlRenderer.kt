@@ -4,6 +4,7 @@ import android.text.SpannableStringBuilder
 import android.text.Spanned
 import android.text.style.BackgroundColorSpan
 import android.widget.TextView
+import android.graphics.Typeface
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -13,8 +14,6 @@ import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.text.HtmlCompat
-import ir.wpstorm.shams.ui.theme.Emerald100
-import ir.wpstorm.shams.ui.theme.Emerald700
 
 @Composable
 fun HighlightableHtmlRenderer(
@@ -26,8 +25,14 @@ fun HighlightableHtmlRenderer(
 ) {
     // Get the current text size from MaterialTheme
     val bodyLargeFontSize = MaterialTheme.typography.bodyLarge.fontSize
+    val bodyLargeLineHeight = MaterialTheme.typography.bodyLarge.lineHeight
     val density = LocalDensity.current
     val textSizePx = with(density) { bodyLargeFontSize.toPx() }
+    val lineHeightPx = with(density) { bodyLargeLineHeight.toPx() }
+    val lineSpacingExtraPx = (lineHeightPx - textSizePx).coerceAtLeast(0f)
+    val textColor = MaterialTheme.colorScheme.onSurface.toArgb()
+    val highlightColor = MaterialTheme.colorScheme.primaryContainer.toArgb()
+    val currentHighlightColor = MaterialTheme.colorScheme.primary.toArgb()
 
     // Convert HTML to plain text for searching
     val plainText = remember(html) {
@@ -55,22 +60,21 @@ fun HighlightableHtmlRenderer(
                 textDirection = android.view.View.TEXT_DIRECTION_RTL
                 textAlignment = android.view.View.TEXT_ALIGNMENT_TEXT_START
                 setPadding(0, 0, 0, 0)
-                setLineSpacing(8f, 1.2f)
-                @Suppress("DEPRECATION")
-                setTextColor(android.graphics.Color.parseColor("#374151"))
+                typeface = Typeface.create("sans-serif", Typeface.NORMAL)
+                setLineSpacing(lineSpacingExtraPx, 1f)
+                setTextColor(textColor)
             }
         },
         update = { view ->
             // Update text size when theme changes
             view.textSize = textSizePx / view.resources.displayMetrics.scaledDensity
+            view.setLineSpacing(lineSpacingExtraPx, 1f)
+            view.setTextColor(textColor)
 
             val spannedText = HtmlCompat.fromHtml(html, HtmlCompat.FROM_HTML_MODE_COMPACT)
 
             if (searchQuery.isNotBlank() && matches.isNotEmpty()) {
                 val spannableBuilder = SpannableStringBuilder(spannedText)
-                val highlightColor = Emerald100.toArgb()
-                val currentHighlightColor = Emerald700.toArgb()
-
                 // Apply highlights to all matches
                 matches.forEachIndexed { index, range ->
                     val color = if (index == currentMatchIndex) {
