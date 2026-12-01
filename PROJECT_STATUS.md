@@ -1,9 +1,9 @@
 # Project Status
 
-**Snapshot date:** 2026-11-14  
+**Snapshot date:** 2026-12-01
 **Project:** Shams Al-Maarif Android app  
 **Application ID:** `ir.wpstorm.shams`  
-**Current app version:** `1.0.1` (version code `7`)
+**Current app version:** `1.0.2` (version code `8`)
 
 ## What this project contains
 
@@ -46,16 +46,18 @@ All application source is under `app/src/main/java/ir/wpstorm/shams/`.
 ## Build and release configuration
 
 - Android Gradle Plugin: `9.0.0`; Kotlin: `2.2.10`; Gradle wrapper configuration is in `gradle/wrapper/`.
+- Room: `2.8.5`.
 - Compile SDK: `35`; minimum SDK: `24`; target SDK: `35`.
 - Java/Kotlin bytecode target: Java `11`.
 - Release minification is disabled.
-- An app bundle exists at `app/release/app-release.aab`; this snapshot does not establish whether it was built from the current source.
+- Build a release app bundle with `.\gradlew.bat :app:bundleRelease`; output: `app/build/outputs/bundle/release/app-release.aab`.
+- Cafe Bazaar's `bundlesigner` JAR and release keystore are local prerequisites and are not included in the repository. See [DEPLOYMENT_GUIDE.md](DEPLOYMENT_GUIDE.md).
 
 ## Tests and current verification
 
 There are local unit-test and instrumented-test source sets, but their current tests are template smoke tests (a basic arithmetic assertion and a package-name assertion), not tests of app features.
 
-The unit-test command `.\gradlew.bat :app:testDebugUnitTest --no-daemon` could not run in this environment because neither `JAVA_HOME` nor a `java` executable is configured. Build and test status therefore remain unverified here.
+The release app bundle was built successfully with `.\gradlew.bat :app:bundleRelease` on 2026-12-01. The unit-test suite has not been run as part of this verification.
 
 ## Maintenance notes
 
