@@ -172,7 +172,6 @@ fun LessonScreen(
                     if (uiState.lesson?.audioUrl != null) {
                         AudioPlayerCompose(
                             audioPlayer = globalAudioPlayer,
-                            postTitle = uiState.lesson?.title ?: "",
                             onPlayStart = { _ ->
                                 // When audio starts playing, update global player state for mini player display
                                 scope.launch {
@@ -240,34 +239,6 @@ fun LessonScreen(
                                                 downloadError = true
                                                 Toast.makeText(context, "خطا در دانلود", Toast.LENGTH_SHORT).show()
                                             }
-                                        }
-                                    }
-                                }
-                            },
-                            onDelete = {
-                                scope.launch {
-                                    localAudioPath?.let { path ->
-                                        try {
-                                            val file = File(path)
-                                            if (file.exists() && file.delete()) {
-                                                // Remove from database
-                                                downloadedAudioRepository.getDownloadedAudioByLessonId(lessonId)?.let { audio ->
-                                                    downloadedAudioRepository.deleteDownloadedAudio(audio)
-                                                }
-
-                                                localAudioPath = null
-                                                isDownloaded = false
-                                                // Re-prepare audio with original URL
-                                                uiState.lesson?.audioUrl?.let { url ->
-                                                    globalAudioPlayer.prepare(url)
-                                                }
-                                                Toast.makeText(context, "فایل حذف شد", Toast.LENGTH_SHORT).show()
-                                            } else {
-                                                Toast.makeText(context, "خطا در حذف فایل", Toast.LENGTH_SHORT).show()
-                                            }
-                                        } catch (_: Exception) {
-                                            @Suppress("UNUSED_PARAMETER")
-                                            Toast.makeText(context, "خطا در حذف فایل", Toast.LENGTH_SHORT).show()
                                         }
                                     }
                                 }

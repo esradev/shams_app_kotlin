@@ -15,16 +15,12 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CloudDownload
-import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.FastForward
 import androidx.compose.material.icons.filled.FastRewind
 import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Speed
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -32,14 +28,10 @@ import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -56,9 +48,7 @@ import ir.wpstorm.shams.util.toPersianDigits
 @Composable
 fun AudioPlayerCompose(
     audioPlayer: AudioPlayer,
-    postTitle: String,
     onDownload: () -> Unit = {},
-    onDelete: () -> Unit = {},
     onPlayStart: (String?) -> Unit = {},
     isDownloading: Boolean = false,
     downloadProgress: Float = 0f,
@@ -73,8 +63,6 @@ fun AudioPlayerCompose(
     val isBuffering by audioPlayer.isBuffering.collectAsState()
     val hasError by audioPlayer.hasError.collectAsState()
     val playbackSpeed by audioPlayer.playbackSpeed.collectAsState()
-
-    var showDeleteDialog by remember { mutableStateOf(false) }
 
     fun formatTime(timeMs: Long): String {
         val minutes = (timeMs / 1000) / 60
@@ -105,18 +93,6 @@ fun AudioPlayerCompose(
                     .fillMaxWidth()
                     .padding(16.dp)
             ) {
-                Text(
-                    text = postTitle,
-                    style = MaterialTheme.typography.titleSmall.copy(
-                        fontWeight = FontWeight.SemiBold
-                    ),
-                    color = MaterialTheme.colorScheme.onSurface,
-                    maxLines = 1,
-                    textAlign = TextAlign.Right
-                )
-
-                Spacer(modifier = Modifier.height(8.dp))
-
                 // Progress bar section
                 Column {
                     Row(
@@ -161,38 +137,6 @@ fun AudioPlayerCompose(
                             modifier = Modifier.width(48.dp)
                         )
                     }
-                }
-
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(top = 2.dp),
-                    horizontalArrangement = Arrangement.SpaceBetween
-                ) {
-                    Text(
-                        text = when {
-                            hasError -> "خطا در پخش؛ برای تلاش دوباره لمس کنید"
-                            isBuffering -> "در حال آماده‌سازی پخش…"
-                            isPlaying -> "در حال پخش"
-                            isLoaded -> "آماده پخش"
-                            else -> "در انتظار آماده‌سازی"
-                        },
-                        style = MaterialTheme.typography.labelSmall,
-                        color = if (hasError) MaterialTheme.colorScheme.error
-                        else MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                    Text(
-                        text = when {
-                            isDownloading -> "دانلود ${(downloadProgress * 100).toInt()}٪"
-                                .toPersianDigits()
-                            downloadError -> "دانلود ناموفق"
-                            isDownloaded -> "فایل آفلاین آماده است"
-                            else -> "پخش آنلاین"
-                        },
-                        style = MaterialTheme.typography.labelSmall,
-                        color = if (downloadError) MaterialTheme.colorScheme.error
-                        else MaterialTheme.colorScheme.onSurfaceVariant
-                    )
                 }
 
                 Spacer(modifier = Modifier.height(16.dp))
@@ -325,33 +269,23 @@ fun AudioPlayerCompose(
                         )
                     }
 
-                    // Download/Delete button
-                    Box(
-                        modifier = Modifier
-                            .background(
-                                color = when {
-                                    isDownloaded -> MaterialTheme.colorScheme.errorContainer
-                                    downloadError -> MaterialTheme.colorScheme.errorContainer
-                                    isDownloading -> MaterialTheme.colorScheme.primaryContainer
-                                    else -> MaterialTheme.colorScheme.surfaceVariant
-                                },
-                                shape = MaterialTheme.shapes.extraSmall
-                            )
-                            .clickable(enabled = !isDownloading) {
-                                if (isDownloaded) {
-                                    showDeleteDialog = true
-                                } else {
-                                    onDownload()
-                                }
-                            }
-                            .padding(8.dp),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        when {
-                            isDownloading -> {
-                                Column(
-                                    horizontalAlignment = Alignment.CenterHorizontally
-                                ) {
+                    if (!isDownloaded) {
+                        Box(
+                            modifier = Modifier
+                                .background(
+                                    color = when {
+                                        downloadError -> MaterialTheme.colorScheme.errorContainer
+                                        isDownloading -> MaterialTheme.colorScheme.primaryContainer
+                                        else -> MaterialTheme.colorScheme.surfaceVariant
+                                    },
+                                    shape = MaterialTheme.shapes.extraSmall
+                                )
+                                .clickable(enabled = !isDownloading, onClick = onDownload)
+                                .padding(8.dp),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            when {
+                                isDownloading -> {
                                     Text(
                                         text = "${(downloadProgress * 100).toInt()}٪".toPersianDigits(),
                                         style = MaterialTheme.typography.bodySmall.copy(
@@ -361,78 +295,27 @@ fun AudioPlayerCompose(
                                         color = MaterialTheme.colorScheme.onPrimaryContainer
                                     )
                                 }
-                            }
-                            isDownloaded -> {
-                                Icon(
-                                    imageVector = Icons.Default.Delete,
-                                    contentDescription = "حذف فایل دانلود شده",
-                                    modifier = Modifier.size(16.dp),
-                                    tint = MaterialTheme.colorScheme.error
-                                )
-                            }
-                            downloadError -> {
-                                Icon(
-                                    imageVector = Icons.Default.CloudDownload,
-                                    contentDescription = "تلاش دوباره برای دانلود",
-                                    modifier = Modifier.size(18.dp),
-                                    tint = MaterialTheme.colorScheme.onErrorContainer
-                                )
-                            }
-                            else -> {
-                                Icon(
-                                    imageVector = Icons.Default.CloudDownload,
-                                    contentDescription = "دانلود صوت",
-                                    modifier = Modifier.size(16.dp),
-                                    tint = MaterialTheme.colorScheme.onSurfaceVariant
-                                )
+                                else -> {
+                                    Icon(
+                                        imageVector = Icons.Default.CloudDownload,
+                                        contentDescription = if (downloadError) {
+                                            "تلاش دوباره برای دانلود"
+                                        } else {
+                                            "دانلود صوت"
+                                        },
+                                        modifier = Modifier.size(18.dp),
+                                        tint = if (downloadError) {
+                                            MaterialTheme.colorScheme.onErrorContainer
+                                        } else {
+                                            MaterialTheme.colorScheme.onSurfaceVariant
+                                        }
+                                    )
+                                }
                             }
                         }
                     }
                 }
             }
         }
-    }
-
-    // Delete confirmation dialog
-    if (showDeleteDialog) {
-        AlertDialog(
-            onDismissRequest = { showDeleteDialog = false },
-            title = {
-                Text(
-                    text = "حذف فایل دانلود شده",
-                    style = MaterialTheme.typography.headlineSmall.copy(
-                        fontWeight = FontWeight.SemiBold
-                    ),
-                    textAlign = TextAlign.Right
-                )
-            },
-            text = {
-                Text(
-                    text = "این درس قبلاً دانلود شده است. آیا می‌خواهید فایل دانلود شده را حذف کنید؟",
-                    style = MaterialTheme.typography.bodyMedium,
-                    textAlign = TextAlign.Right
-                )
-            },
-            confirmButton = {
-                Button(
-                    onClick = {
-                        onDelete()
-                        showDeleteDialog = false
-                    },
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = MaterialTheme.colorScheme.error
-                    )
-                ) {
-                    Text("حذف فایل")
-                }
-            },
-            dismissButton = {
-                TextButton(
-                    onClick = { showDeleteDialog = false }
-                ) {
-                    Text("انصراف")
-                }
-            }
-        )
     }
 }
